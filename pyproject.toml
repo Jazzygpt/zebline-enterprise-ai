@@ -23,10 +23,11 @@ ollama = ["langchain-ollama>=1"]
 test = ["httpx2", "pytest>=8"]
 
 [tool.setuptools]
-packages = ["agent", "api", "evals", "mcp_server", "pricing"]
+packages = ["agent", "api", "domains", "engine", "evals", "mcp_server", "pricing", "web"]
 
 [tool.setuptools.package-data]
 api = ["index.html"]
+web = ["index.html"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
