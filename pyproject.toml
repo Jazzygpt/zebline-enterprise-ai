@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zebline-enterprise-ai"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "aiosqlite>=0.21",
+  "fastapi>=0.168,<1",
+  "langchain>=1.3,<2",
+  "langgraph>=1.3,<2",
+  "langgraph-checkpoint-sqlite>=3.2,<4",
+  "mcp>=2.4,<3",
+  "uvicorn>=0.40",
+]
+
+[project.optional-dependencies]
+claude = ["langchain-anthropic>=1.9,<2"]
+openai = ["langchain-openai>=1"]
+ollama = ["langchain-ollama>=1"]
+test = ["httpx2", "pytest>=8"]
+
+[tool.setuptools]
+packages = ["agent", "api", "evals", "mcp_server", "pricing"]
+
+[tool.setuptools.package-data]
+api = ["index.html"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

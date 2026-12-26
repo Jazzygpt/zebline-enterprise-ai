@@ -1,0 +1,27 @@
+{
+  "_note": "Invented business, rates and products for testing. Not any company's real figures.",
+  "name": "Example Cooling Ltd",
+  "rates": {
+    "vat_registered": true,
+    "standard_vat_rate": "0.20",
+    "waste_rate": "0.08",
+    "contingency_rate": "0.04",
+    "labour_rate": "40",
+    "markup": {"equipment": "0.20", "materials": "0.30", "subcontract": "0.10", "labour": "0", "travel": "0"}
+  },
+  "home_vat_rate": "0.20",
+  "per_room": {
+    "costs": {"pipework": "120", "electrical_materials": "85", "condensate": "45", "mounting": "40", "trunking": "75", "consumables": "15", "electrician": "150", "access": "0", "travel": "20"},
+    "engineers": 2,
+    "hours_each": 8
+  },
+  "watts_per_m2": {"bedroom": 110, "living_room": 130, "kitchen": 160, "office": 140, "loft": 160, "conservatory": 220, "other": 140},
+  "limits": {"max_rooms": 4, "min_area_m2": 4, "max_area_m2": 45},
+  "systems": [
+    {"code": "NA-20", "indoor": "NA-20-IN", "outdoor": "NA-20-OUT", "kw": "2.0", "cost": "410"},
+    {"code": "NA-25", "indoor": "NA-25-IN", "outdoor": "NA-25-OUT", "kw": "2.5", "cost": "455"},
+    {"code": "NA-35", "indoor": "NA-35-IN", "outdoor": "NA-35-OUT", "kw": "3.5", "cost": "540"},
+    {"code": "NA-50", "indoor": "NA-50-IN", "outdoor": "NA-50-OUT", "kw": "5.0", "cost": "790"},
+    {"code": "NA-70", "indoor": "NA-70-IN", "outdoor": "NA-70-OUT", "kw": "7.0", "cost": "1120"}
+  ]
+}

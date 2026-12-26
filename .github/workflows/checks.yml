@@ -1,0 +1,25 @@
+name: Checks
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -e ".[test]"
+      - run: pytest
+      - name: Score the no-AI baseline
+        run: python -m evals.run
+      - name: Start the container as the README says
+        run: |
+          docker build -t quoting .
+          docker run -d --name app -p 8000:8000 -e STAFF_KEY=ci quoting
+          curl --fail --silent --retry 20 --retry-delay 1 --retry-all-errors -H 'X-Staff-Key: ci' http://localhost:8000/api/info
+          curl --fail --silent -H 'X-Staff-Key: ci' -H 'Content-Type: application/json' -d '{"text":"Aircon for our bedroom, 4m x 3.5m, house, GL99 1AB"}' http://localhost:8000/api/enquiries | grep needs_approval
+      - if: failure()
+        run: docker logs app

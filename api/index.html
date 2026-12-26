@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quoting agent</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f8;--card:#fff;--ink:#17212b;--dim:#5a6672;--line:#d9dee3;--go:#0b6b57}
+@media(prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2228;--ink:#e8edf1;--dim:#9caab6;--line:#313b44;--go:#4cc2a5}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:24px 16px 60px}h1{font-size:24px;margin:0}h2{font-size:17px;margin:0}
+.dim{color:var(--dim);font-size:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:16px}
+label{display:block;font-size:14px;color:var(--dim);margin-bottom:4px}input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;font:inherit}
+button{font:inherit;padding:9px 16px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}button.go{background:var(--go);border-color:var(--go);color:var(--card)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:end}.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);text-align:left;font-size:15px}.num{text-align:right}
+blockquote{margin:10px 0;padding-left:12px;border-left:3px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}#error{color:#c0392b;min-height:1.5em;margin:8px 0 0}
+</style>
+</head>
+<body><main>
+<h1>Quoting agent</h1><p class="dim" id="reader">Example business with invented prices. Nothing is emailed.</p>
+<div class="card"><div class="row"><div style="flex:1 1 200px"><label for="key">Staff key</label><input id="key" type="password" autocomplete="off"></div>
+<div style="flex:1 1 200px"><label for="by">Your name</label><input id="by" autocomplete="name"></div><button id="open">Open</button></div><p id="error" role="alert"></p></div>
+<form class="card" id="new"><label for="text">New enquiry</label><textarea id="text" rows="4" maxlength="5000" required></textarea><div class="row"><button class="go">Send to the agent</button></div></form>
+<div id="list"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const STATUS={needs_details:'Waiting for details',needs_approval:'Waiting for approval',approved:'Approved',rejected:'Rejected',referred:'Needs a person'}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+async function call(path,body){
+  const r=await fetch('/api'+path,{method:body?'POST':'GET',headers:{'X-Staff-Key':$('key').value,'Content-Type':'application/json'},body:body&&JSON.stringify(body)})
+  const data=await r.json().catch(()=>({}))
+  if(!r.ok)throw new Error(typeof data.detail==='string'?data.detail:'That did not work. Check what you entered.')
+  return data}
+async function run(task){$('error').textContent='';document.querySelectorAll('button').forEach(b=>b.disabled=true)
+  try{await task();await load()}catch(e){$('error').textContent=e.message}finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+function button(text,cls,task){const b=el('button',text,cls);b.type='button';b.onclick=()=>run(task);return b}
+function card(q){
+  const c=el('section',null,'card'),h=el('div',null,'head');h.append(el('h2',STATUS[q.status]),el('span',q.id,'dim'));c.append(h)
+  q.messages.forEach(m=>c.append(el('blockquote',m)))
+  if(q.status==='needs_details'){const u=el('ul');q.questions.forEach(t=>u.append(el('li',t)));const i=el('textarea');i.rows=2;i.setAttribute('aria-label','Customer reply')
+    const r=el('div',null,'row');r.append(button('Add reply','go',()=>call(`/enquiries/${q.id}/reply`,{text:i.value})));c.append(el('p','The agent asks:'),u,i,r)}
+  if(q.reasons)c.append(el('p',q.reasons.join('. ')+'.'))
+  if(q.quote){c.append(el('p',q.message));const t=el('table'),hr=el('tr');['Room','Size','System','Cooling'].forEach(x=>hr.append(el('th',x)));t.append(hr)
+    q.quote.items.forEach(i=>{const r=el('tr');[i.room.replace('_',' '),i.area_m2+' m²',i.indoor_unit+' + '+i.outdoor_unit,i.kw+' kW'].forEach(x=>r.append(el('td',x)));t.append(r)})
+    c.append(t,el('p',`£${q.quote.subtotal} + £${q.quote.vat} VAT = £${q.quote.total}`));q.quote.review.forEach(x=>c.append(el('p','Check: '+x)))}
+  if(q.status==='needs_approval'){const r=el('div',null,'row'),send=approve=>()=>{if(!$('by').value.trim())throw new Error('Enter your name first.');return call(`/enquiries/${q.id}/decision`,{approve,by:$('by').value.trim(),total:q.quote.total})}
+    r.append(button('Approve','go',send(true)),button('Reject','',send(false)));c.append(r)}
+  const d=el('details');d.append(el('summary','History','dim'));const o=el('ol');q.log.forEach(x=>o.append(el('li',x)));d.append(o);c.append(d);return c}
+async function load(){const [info,rows]=await Promise.all([call('/info'),call('/enquiries')])
+  $('reader').textContent=`Reading enquiries with: ${info.reader}. Example business with invented prices. Nothing is emailed.`;$('list').replaceChildren(...rows.map(card))}
+$('open').onclick=()=>run(async()=>{});$('new').onsubmit=e=>{e.preventDefault();run(async()=>{await call('/enquiries',{text:$('text').value});$('text').value=''})}
+</script></body></html>
