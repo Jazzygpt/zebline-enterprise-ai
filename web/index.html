@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zebline: open disagreements</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f4;--card:#fff;--ink:#16202b;--dim:#566372;--line:#d3dae1;--go:#1d4ed8;--on:#fff;--gap:#b42318;--ok:#13744c;--mark:#e6eefc}
+@media(prefers-color-scheme:dark){:root{--bg:#10151b;--card:#19212a;--ink:#e6ecf2;--dim:#9dabb9;--line:#2f3a46;--go:#8ab4ff;--on:#0c1420;--gap:#ff9b8f;--ok:#6ad3a4;--mark:#22304a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{padding:16px 20px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:12px 24px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+h1{font-size:19px;margin:0}h2{font-size:21px;line-height:1.3;margin:0;text-wrap:balance}h3{font-size:15px;margin:24px 0 8px}p{margin:8px 0}
+.dim{color:var(--dim);font-size:14px}.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label.f{font-size:13px;color:var(--dim);display:block}
+input:not([type=radio]){padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;font:inherit;width:170px;display:block}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}button.go{background:var(--go);border-color:var(--go);color:var(--on)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(270px,340px) 1fr;max-width:1240px;margin:auto;gap:20px;padding:20px;align-items:start}main[hidden]{display:none}
+nav h3{margin:16px 0 6px;font-size:13px;color:var(--dim)}nav h3:first-child{margin-top:0}
+.item{display:block;width:100%;text-align:left;margin-bottom:6px;padding:10px 12px}.item[aria-current=true]{border-color:var(--go);box-shadow:inset 3px 0 var(--go)}.item span{display:block}
+#case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px;min-width:0}
+.sides{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:18px 0;padding:16px 0;border-block:1px solid var(--line)}.sides>div:last-child{text-align:right}.sides>div:nth-child(2){text-align:center}
+.big{font-size:clamp(20px,3.4vw,30px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}.gap{color:var(--gap);font-weight:600;font-variant-numeric:tabular-nums}.ok{color:var(--ok);font-weight:600}
+.pick{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:pointer}.pick:has(:checked){border-color:var(--go);background:var(--mark)}.pick span{display:block}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:500}td:nth-child(3){overflow-wrap:anywhere}tr.cited td{background:var(--mark)}tr.cited td:first-child{box-shadow:inset 3px 0 var(--go);padding-left:10px}
+summary{cursor:pointer;margin-top:18px}#error{color:var(--gap);margin:0;padding:0 20px}#error:not(:empty){padding-top:12px}ul{padding-left:20px;margin:8px 0}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:12px}#case{padding:16px}input:not([type=radio]){width:140px}}
+</style>
+</head>
+<body>
+<header><div><h1>Zebline Enterprise AI</h1><span class="dim" id="who">Two systems disagree. Which one is right?</span></div>
+<form class="bar" id="login"><label class="f">Staff key<input id="key" type="password" autocomplete="off" required></label><label class="f">Your name<input id="by" autocomplete="name" maxlength="80"></label><button class="go">Open</button><button type="button" id="export" hidden>Download corrections</button></form></header>
+<p id="error" role="alert"></p>
+<main hidden><nav id="list" aria-label="Disagreements"></nav><section id="case" aria-live="polite"></section></main>
+<script>
+const $=id=>document.getElementById(id)
+const STATUS={new:'Not looked at yet',suggested:'Cause suggested, needs your decision',needs_person:'Cause not proved, needs a person',decided:'Decided',settled:'Settled by another decision'}
+let open=null,started=false
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+const num=(v,unit)=>Number(v).toLocaleString('en-GB',unit==='money'?{minimumFractionDigits:2}:{})
+const words=s=>s.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())
+async function fetched(path,body){
+  const r=await fetch('/api'+path,{method:body?'POST':'GET',headers:{'X-Staff-Key':$('key').value,'Content-Type':'application/json'},body:body&&JSON.stringify(body)})
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(typeof d.detail==='string'?d.detail:'That did not work. Check what you entered.')}
+  return r}
+const call=async(p,b)=>(await fetched(p,b)).json()
+async function run(task){$('error').textContent='';const buttons=[...document.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true)
+  try{await task()}catch(e){$('error').textContent=e.message}finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+function item(c){const b=el('button',null,'item');b.type='button';b.setAttribute('aria-current',c.key===open)
+  b.append(el('span',c.title),el('span',c.status==='decided'||c.status==='settled'?STATUS[c.status]:`Out by ${num(Math.abs(c.difference),c.unit)}. ${STATUS[c.status]}`,'dim'));b.onclick=()=>run(()=>show(c.key));return b}
+async function refresh(){const d=await call('/cases'),list=$('list');list.replaceChildren()
+  $('who').textContent=`Investigated by: ${d.investigator}. Nothing is written to any other system.`
+  for(const g of new Set(d.cases.map(c=>c.domain))){list.append(el('h3',g),...d.cases.filter(c=>c.domain===g).map(item))}
+  if(d.problems.length){list.append(el('h3',`${d.problems.length} rows could not be read`));const u=el('ul',null,'dim');d.problems.slice(0,20).forEach(p=>u.append(el('li',p)));list.append(u)}
+  $('export').hidden=!d.cases.some(c=>c.decision&&c.decision.fix_id!=='none');return d}
+async function show(key,data){open=key;const c=data||await call('/cases/'+key);await refresh();draw(c);if(started)$('case').scrollIntoView({block:matchMedia('(max-width:760px)').matches?'start':'nearest'});started=true}
+function side(s,unit){const d=el('div');d.append(el('div',s.system,'dim'),el('div',num(s.value,unit),'big'));return d}
+function draw(c){
+  const box=$('case'),mid=el('div');box.replaceChildren(el('h2',c.title),el('p',STATUS[c.status],'dim'))
+  mid.append(el('div',c.unit==='money'?'out by':`${c.unit} out`,'dim'),el('div',num(Math.abs(c.difference),c.unit),'gap'))
+  const s=el('div',null,'sides');s.append(side(c.left,c.unit),mid,side(c.right,c.unit));box.append(s)
+  if(c.status==='new'){const b=el('button','Investigate','go');b.onclick=()=>run(async()=>{b.textContent='Investigating…';try{await show(c.key,await call(`/cases/${c.key}/investigate`,{}))}finally{b.textContent='Investigate'}});box.append(b)}
+  if(c.settled_by)box.append(el('p',`The fix approved for “${c.settled_by}” also settles this one.`,'ok'))
+  if(c.decision){const f=c.possible_fixes.find(f=>f.fix_id===c.decision.fix_id);box.append(el('p',f?f.summary:'No fix was chosen','ok'),el('p',`Decided by ${c.decision.by}, ${new Date(c.decision.at).toLocaleString('en-GB')}`,'dim'))}
+  if(c.reason){box.append(el('h3',c.suggestion?'What it found':'Why it is not sure'),el('p',c.reason))
+    if(c.faults.length){box.append(el('p','This answer failed the checks, so it is not a suggestion:'));const u=el('ul');c.faults.forEach(f=>u.append(el('li',f)));box.append(u)}}
+  if(c.status==='suggested'||c.status==='needs_person'){
+    const f=el('form'),pick=(value,title,sub,on)=>{const l=el('label',null,'pick'),i=el('input'),t=el('div');i.type='radio';i.name='fix';i.value=value;i.checked=on;i.required=true;t.append(el('span',title),el('span',sub,'dim'));l.append(i,t);return l}
+    f.append(el('h3','Your decision'),el('p',c.possible_fixes.length?'Each fix below was tested on a copy of the data and makes the two systems agree.':'No single fix makes the two systems agree.','dim'))
+    c.possible_fixes.forEach(x=>f.append(pick(x.fix_id,x.summary,x.cause+(x.fix_id===c.suggestion?'. Suggested':x.needs_written_evidence?'. Only right if someone recorded it':''),x.fix_id===c.suggestion)))
+    f.append(pick('none','None of these','Close it without a correction',false));const b=el('button','Save decision','go');f.append(b)
+    f.onsubmit=e=>{e.preventDefault();const fix_id=new FormData(f).get('fix');run(async()=>{if(!$('by').value.trim()){$('by').focus();throw new Error('Enter your name at the top first.')}await show(c.key,await call(`/cases/${c.key}/decision`,{fix_id,by:$('by').value}))})};box.append(f)}
+  box.append(el('h3',c.evidence.length?'Records, with the evidence marked':'Records'));const w=el('div',null,'scroll'),t=el('table'),h=el('tr');['System','Record','Details'].forEach(x=>h.append(el('th',x)));t.append(h)
+  c.records.forEach(r=>{const [sys,kind,...id]=r.ref.split(':'),tr=el('tr',null,c.evidence.includes(r.ref)?'cited':'');const skip=new Set(['ref','about'])
+    tr.append(el('td',words(sys)),el('td',`${words(kind)} ${id.join(':')}`),el('td',kind==='note'?`${r.written_by}, ${r.date}: ${r.text}`:Object.entries(r).filter(([k])=>!skip.has(k)).map(([k,v])=>`${words(k)}: ${v}`).join(', ')));t.append(tr)});w.append(t);box.append(w)
+  if(c.log.length){const d=el('details');d.append(el('summary','History','dim'));const o=el('ol',null,'dim');c.log.forEach(x=>o.append(el('li',`${new Date(x.at).toLocaleString('en-GB')}: ${x.what}`)));d.append(o);if(c.usage&&c.usage.tokens_in)d.append(el('p',`${c.usage.tokens_in+c.usage.tokens_out} tokens, ${c.usage.seconds} seconds`,'dim'));box.append(d)}}
+$('login').onsubmit=e=>{e.preventDefault();run(async()=>{const d=await refresh();document.querySelector('main').hidden=false;if(!d.cases.length){$('case').replaceChildren(el('h2','Everything agrees'),el('p','No system disagrees with another in this data.'));return}await show(d.cases.some(c=>c.key===open)?open:d.cases[0].key)})}
+$('export').onclick=()=>run(async()=>{const a=el('a');a.href=URL.createObjectURL(await(await fetched('/corrections.csv')).blob());a.download='corrections.csv';a.click();URL.revokeObjectURL(a.href)})
+</script></body></html>

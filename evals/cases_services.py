@@ -38,12 +38,13 @@ def quote(t: Tables, job, rev, d, status, value, model, cost) -> str:
     return f"quotes:quote:{id}"
 
 
-def make(seed: int, cause: str) -> tuple[Tables, dict]:
+def make(seed: int, cause: str, t: Tables | None = None) -> tuple[Tables, dict]:
     """One business with one planted mistake. Returns the exports and the right answer."""
-    t = Tables(seed)
+    t = t or Tables(seed)
     rng, (base, _, trick) = t.rng, cause.partition("+")
-    for model, price in MODELS:
-        t.add("supplier_prices.csv", Code=model, Your_Price=f"{price}.00", Valid_From="01-Aug-2026")
+    if not t.rows["supplier_prices.csv"]:
+        for model, price in MODELS:
+            t.add("supplier_prices.csv", Code=model, Your_Price=f"{price}.00", Valid_From="01-Aug-2026")
     names = rng.sample(CUSTOMERS, 5)
     target, proof, finding = rng.randrange(5), [], None
     for n, name in enumerate(names):

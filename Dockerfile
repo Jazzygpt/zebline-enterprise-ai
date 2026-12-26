@@ -3,6 +3,6 @@ WORKDIR /app
 COPY . .
 RUN pip install --no-cache-dir ".[claude,openai,ollama]" && useradd app && mkdir /data && chown app /data
 USER app
-ENV DATABASE=/data/enquiries.db
+ENV DATABASE=/data/cases.db DATA=/app/demo
 EXPOSE 8000
-CMD ["uvicorn", "--factory", "api.app:create_app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "--factory", "web.app:create_app", "--host", "0.0.0.0", "--port", "8000"]

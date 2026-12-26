@@ -2,7 +2,7 @@ name: Checks
 on:
   push: { branches: [main] }
   pull_request:
-permissions: { contents: read }
+permissions: { contents: read, packages: write }
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -14,12 +14,27 @@ jobs:
       - run: pip install -e ".[test]"
       - run: pytest
       - name: Score the no-AI baseline
-        run: python -m evals.run
+        run: |
+          python -m evals.score
+          python -m evals.run
       - name: Start the container as the README says
         run: |
-          docker build -t quoting .
-          docker run -d --name app -p 8000:8000 -e STAFF_KEY=ci quoting
-          curl --fail --silent --retry 20 --retry-delay 1 --retry-all-errors -H 'X-Staff-Key: ci' http://localhost:8000/api/info
-          curl --fail --silent -H 'X-Staff-Key: ci' -H 'Content-Type: application/json' -d '{"text":"Aircon for our bedroom, 4m x 3.5m, house, GL99 1AB"}' http://localhost:8000/api/enquiries | grep needs_approval
+          docker build -t zebline .
+          docker run -d --name app -p 8000:8000 -e STAFF_KEY=ci zebline
+          curl --fail --silent --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/health
+          key=$(curl --fail --silent -H 'X-Staff-Key: ci' http://localhost:8000/api/cases | python -c "import json,sys; print(json.load(sys.stdin)['cases'][0]['key'])")
+          curl --fail --silent -X POST -H 'X-Staff-Key: ci' "http://localhost:8000/api/cases/$key/investigate" | grep -E '"status":"(suggested|needs_person)"'
+      - name: Start the quoting example
+        run: |
+          docker run -d --name quoting -p 8001:8000 -e STAFF_KEY=ci -e DATABASE=/data/enquiries.db zebline uvicorn --factory api.app:create_app --host 0.0.0.0 --port 8000
+          curl --fail --silent --retry 20 --retry-delay 1 --retry-all-errors -H 'X-Staff-Key: ci' http://localhost:8001/api/info
+          curl --fail --silent -H 'X-Staff-Key: ci' -H 'Content-Type: application/json' -d '{"text":"Aircon for our bedroom, 4m x 3.5m, house, GL99 1AB"}' http://localhost:8001/api/enquiries | grep needs_approval
       - if: failure()
-        run: docker logs app
+        run: docker logs app; docker logs quoting
+      - name: Publish the tested image
+        if: github.event_name == 'push'
+        run: |
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag zebline "$image:latest" && docker tag zebline "$image:$GITHUB_SHA"
+          docker push "$image:latest" && docker push "$image:$GITHUB_SHA"

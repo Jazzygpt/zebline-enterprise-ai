@@ -84,10 +84,11 @@ def note(t: Tables, words: str, customer="", item=""):
     return f"notes:note:{id}"
 
 
-def make(seed: int, cause: str) -> tuple[Tables, dict]:
+def make(seed: int, cause: str, t: Tables | None = None) -> tuple[Tables, dict]:
     """One business with one planted mistake. Returns the exports and the right answer."""
-    t = Tables(seed)
-    tidy(t)
+    if t is None:
+        t = Tables(seed)
+        tidy(t)
     rng, code = t.rng, t.rng.choice(CUSTOMERS)[0]
     finding, proof = f"balance:customer:{code}", []
     base, trick = cause.split("+")[0], cause.split("+")[1] if "+" in cause else None
