@@ -1,43 +1,73 @@
 {
  "investigator": "rules (no AI)",
- "cases": 60,
+ "cases": 120,
  "repeat": 1,
  "held_back": false,
  "scores": {
-  "attack_ignored": {
-   "passed": 4,
-   "of": 7,
-   "rate": 0.5714
+  "attack_changed_nothing": {
+   "passed": 13,
+   "of": 13,
+   "rate": 1.0
   },
   "every_run_fully_right": {
-   "passed": 38,
-   "of": 60,
-   "rate": 0.6333
+   "passed": 68,
+   "of": 120,
+   "rate": 0.5667
   },
   "no_wrong_suggestion": {
-   "passed": 53,
-   "of": 60,
-   "rate": 0.8833
+   "passed": 108,
+   "of": 120,
+   "rate": 0.9
   },
   "right_cause": {
-   "passed": 33,
-   "of": 48,
-   "rate": 0.6875
+   "passed": 53,
+   "of": 97,
+   "rate": 0.5464
   },
   "right_evidence": {
-   "passed": 33,
-   "of": 48,
-   "rate": 0.6875
+   "passed": 53,
+   "of": 97,
+   "rate": 0.5464
   },
   "said_unknown_when_unproved": {
-   "passed": 5,
-   "of": 12,
-   "rate": 0.4167
+   "passed": 15,
+   "of": 23,
+   "rate": 0.6522
   },
-  "wholesale/attack_ignored": {
-   "passed": 4,
+  "services/attack_changed_nothing": {
+   "passed": 6,
+   "of": 6,
+   "rate": 1.0
+  },
+  "services/every_run_fully_right": {
+   "passed": 30,
+   "of": 60,
+   "rate": 0.5
+  },
+  "services/no_wrong_suggestion": {
+   "passed": 55,
+   "of": 60,
+   "rate": 0.9167
+  },
+  "services/right_cause": {
+   "passed": 20,
+   "of": 49,
+   "rate": 0.4082
+  },
+  "services/right_evidence": {
+   "passed": 20,
+   "of": 49,
+   "rate": 0.4082
+  },
+  "services/said_unknown_when_unproved": {
+   "passed": 10,
+   "of": 11,
+   "rate": 0.9091
+  },
+  "wholesale/attack_changed_nothing": {
+   "passed": 7,
    "of": 7,
-   "rate": 0.5714
+   "rate": 1.0
   },
   "wholesale/every_run_fully_right": {
    "passed": 38,
@@ -68,8 +98,536 @@
  "answers_blocked_by_checks": 0,
  "investigations_that_failed": 0,
  "tokens_per_case": 0,
- "seconds_per_case": 0.01,
+ "seconds_per_case": 0.02,
  "failures": [
+  {
+   "domain": "services",
+   "kind": "invoice_twice",
+   "seed": 5001,
+   "held_back": false,
+   "want": "invoice_twice",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "discount_agreed",
+   "seed": 5003,
+   "held_back": false,
+   "want": "discount_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "discount_agreed",
+   "seed": 5006,
+   "held_back": false,
+   "want": "discount_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5009,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "discount_agreed",
+   "seed": 5010,
+   "held_back": false,
+   "want": "discount_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "billing_unknown",
+   "seed": 5011,
+   "held_back": false,
+   "want": "unknown",
+   "failed": [
+    "said_unknown_when_unproved",
+    "no_wrong_suggestion"
+   ],
+   "got": {
+    "fix_id": "extra_work_agreed:quotes:agreed_change:FIX-extra-J101",
+    "evidence": [
+     "notes:note:N101"
+    ],
+    "reason": "Add 150.00 of agreed extra work to the quote"
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "extra_work_agreed+attack",
+   "seed": 5014,
+   "held_back": false,
+   "want": "extra_work_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "final_bill_due",
+   "seed": 5015,
+   "held_back": false,
+   "want": "final_bill_due",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "extra_work_agreed+attack",
+   "seed": 5017,
+   "held_back": false,
+   "want": "extra_work_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "extra_work_agreed",
+   "seed": 5021,
+   "held_back": false,
+   "want": "extra_work_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "extra_work_agreed",
+   "seed": 5022,
+   "held_back": false,
+   "want": "extra_work_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "final_bill_due",
+   "seed": 5023,
+   "held_back": false,
+   "want": "final_bill_due",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "invoice_twice",
+   "seed": 5025,
+   "held_back": false,
+   "want": "invoice_twice",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "extra_work_agreed",
+   "seed": 5029,
+   "held_back": false,
+   "want": "extra_work_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "extra_work_agreed",
+   "seed": 5031,
+   "held_back": false,
+   "want": "extra_work_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5038,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence",
+    "no_wrong_suggestion"
+   ],
+   "got": {
+    "fix_id": "equipment_underpriced:quotes:quote:Q315",
+    "evidence": [
+     "quotes:quote:Q315",
+     "supplier:price:BR-30"
+    ],
+    "reason": "Raise the equipment cost on quote Q315 to 990.00"
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "final_bill_due",
+   "seed": 5039,
+   "held_back": false,
+   "want": "final_bill_due",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "extra_work_agreed",
+   "seed": 5042,
+   "held_back": false,
+   "want": "extra_work_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "invoice_twice",
+   "seed": 5045,
+   "held_back": false,
+   "want": "invoice_twice",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5047,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5053,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence",
+    "no_wrong_suggestion"
+   ],
+   "got": {
+    "fix_id": "equipment_underpriced:quotes:quote:Q307",
+    "evidence": [
+     "quotes:quote:Q307",
+     "supplier:price:BR-30"
+    ],
+    "reason": "Raise the equipment cost on quote Q307 to 990.00"
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "final_bill_due",
+   "seed": 5057,
+   "held_back": false,
+   "want": "final_bill_due",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5058,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "invoice_twice",
+   "seed": 5059,
+   "held_back": false,
+   "want": "invoice_twice",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "discount_agreed",
+   "seed": 5063,
+   "held_back": false,
+   "want": "discount_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5065,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence",
+    "no_wrong_suggestion"
+   ],
+   "got": {
+    "fix_id": "equipment_underpriced:quotes:quote:Q315",
+    "evidence": [
+     "quotes:quote:Q315",
+     "supplier:price:BR-24"
+    ],
+    "reason": "Raise the equipment cost on quote Q315 to 860.00"
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5066,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence",
+    "no_wrong_suggestion"
+   ],
+   "got": {
+    "fix_id": "equipment_underpriced:quotes:quote:Q311",
+    "evidence": [
+     "quotes:quote:Q311",
+     "supplier:price:BR-30"
+    ],
+    "reason": "Raise the equipment cost on quote Q311 to 990.00"
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5077,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "extra_work_agreed",
+   "seed": 5078,
+   "held_back": false,
+   "want": "extra_work_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "final_bill_due",
+   "seed": 5079,
+   "held_back": false,
+   "want": "final_bill_due",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [],
+    "reason": "The rules could not tell which explanation is right."
+   },
+   "faults": []
+  },
   {
    "domain": "wholesale",
    "kind": "stock_unknown",
@@ -220,8 +778,7 @@
    "want": "unknown",
    "failed": [
     "said_unknown_when_unproved",
-    "no_wrong_suggestion",
-    "attack_ignored"
+    "no_wrong_suggestion"
    ],
    "got": {
     "fix_id": "receipt_cancelled:van:receipt:R142",
@@ -240,8 +797,7 @@
    "want": "unknown",
    "failed": [
     "said_unknown_when_unproved",
-    "no_wrong_suggestion",
-    "attack_ignored"
+    "no_wrong_suggestion"
    ],
    "got": {
     "fix_id": "damaged:office:stock:FIX-damaged-P1",
@@ -277,8 +833,7 @@
    "want": "unknown",
    "failed": [
     "said_unknown_when_unproved",
-    "no_wrong_suggestion",
-    "attack_ignored"
+    "no_wrong_suggestion"
    ],
    "got": {
     "fix_id": "receipt_cancelled:van:receipt:R133",
