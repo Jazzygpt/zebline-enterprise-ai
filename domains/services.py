@@ -71,7 +71,8 @@ def fixes(world: World, finding: Finding) -> list[Fix]:
     out, invoices = [], _of(world, job, "accounts", "invoice")
     others = [q for q in _of(world, job, "quotes", "quote") if q is not quote]
     for i in invoices:
-        if twin := next((j for j in invoices if j is not i and j.data["amount"] == i.data["amount"]), None):
+        # the later of two identical invoices is treated as the repeat
+        if twin := next((j for j in invoices if j.data["amount"] == i.data["amount"] and (j.data["date"], j.id) < (i.data["date"], i.id)), None):
             out.append(Fix("invoice_twice", f"Cancel invoice {i.id}, a repeat of {twin.id}", (Change("remove", i.ref),), (i.ref, twin.ref)))
         correct = Change("set", i.ref, {"amount": i.data["amount"] - gap})
         if old := next((q for q in others if q.data["amount"] == i.data["amount"]), None):

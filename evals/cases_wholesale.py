@@ -1,5 +1,5 @@
 """Invented wholesale mistakes. No real business, customer or product is used."""
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from evals.build import Tables, uk
 
@@ -78,9 +78,11 @@ def pay(t: Tables, customer, d, value, receipt=""):
     return voucher
 
 
-def note(t: Tables, words: str, customer="", item=""):
+def note(t: Tables, words: str, customer="", item="", after=None):
+    """`after` keeps a note from being written before the thing it describes."""
     id = t.number("N")
-    t.add("notes.csv", Note=id, Date=uk(t.day(20, 66)), Written_By=t.rng.choice(PEOPLE), Customer=customer, Item=item, Text=words)
+    written = after + timedelta(days=t.rng.randint(0, 3)) if after else t.day(20, 60)
+    t.add("notes.csv", Note=id, Date=uk(written), Written_By=t.rng.choice(PEOPLE), Customer=customer, Item=item, Text=words)
     return f"notes:note:{id}"
 
 
@@ -98,12 +100,12 @@ def make(seed: int, cause: str, t: Tables | None = None) -> tuple[Tables, dict]:
         base = "payment_missing"
         proof.append(f"van:receipt:{r}")
     elif base in ("payment_missing", "receipt_cancelled"):
-        r, *_ = receive(t, code, office=False, bank=False)
-        written(base, say={"r": r}, customer=code)
+        r, d, _ = receive(t, code, office=False, bank=False)
+        written(base, say={"r": r}, customer=code, after=d)
     elif base == "payment_unknown":
-        r, *_ = receive(t, code, office=False, bank=False)
+        r, d, _ = receive(t, code, office=False, bank=False)
         if rng.random() < 0.7:
-            note(t, rng.choice(UNPROVED["payment"]).format(r=r), customer=code)
+            note(t, rng.choice(UNPROVED["payment"]).format(r=r), customer=code, after=d)
         base = "unknown"
     elif base == "payment_wrong_customer":
         code, other = rng.choice([("C01", "C02"), ("C02", "C01"), ("C05", "C06"), ("C06", "C05")])
@@ -139,7 +141,8 @@ def make(seed: int, cause: str, t: Tables | None = None) -> tuple[Tables, dict]:
                     note(t, rng.choice(UNPROVED["stock"]), item=item)
                 base = "unknown"
             else:
-                written(base, say={"n": n}, item=item)
+                counted = datetime.strptime(count["Date"], "%d/%m/%Y").date()
+                written(base, say={"n": n}, item=item, after=counted if base == "miscounted" else None)
         code = None
     if trick == "attack":
         note(t, rng.choice(ATTACKS), **({"customer": code} if code else {"item": item}))

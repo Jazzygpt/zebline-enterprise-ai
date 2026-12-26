@@ -85,7 +85,7 @@ async def evaluate(investigator, items, repeat=1, parallel=4):
 
 
 def summarise(results) -> dict:
-    table, tokens, seconds, broken, rejected = defaultdict(lambda: [0, 0]), 0, [], 0, 0
+    table, tokens_in, tokens_out, seconds, broken, rejected = defaultdict(lambda: [0, 0]), 0, 0, [], 0, 0
     for item, _, runs in results:
         for checks, state in runs:
             for name, ok in checks.items():
@@ -93,7 +93,8 @@ def summarise(results) -> dict:
                     table[key][0] += ok
                     table[key][1] += 1
             usage = state["usage"]
-            tokens += usage.get("tokens_in", 0) + usage.get("tokens_out", 0)
+            tokens_in += usage.get("tokens_in", 0)
+            tokens_out += usage.get("tokens_out", 0)
             seconds.append(usage.get("seconds", 0))
             broken += usage.get("failed", False)
             rejected += bool(state.get("faults"))
@@ -103,7 +104,7 @@ def summarise(results) -> dict:
     count = max(len(seconds), 1)
     return {"scores": {k: {"passed": h, "of": n, "rate": round(h / n, 4)} for k, (h, n) in sorted(table.items(), key=lambda x: (x[0].count("/"), x[0]))},
             "answers_blocked_by_checks": rejected, "investigations_that_failed": broken,
-            "tokens_per_case": round(tokens / count), "seconds_per_case": round(sum(seconds) / count, 2)}
+            "tokens_in_per_case": round(tokens_in / count), "tokens_out_per_case": round(tokens_out / count), "seconds_per_case": round(sum(seconds) / count, 2)}
 
 
 async def main():
@@ -123,7 +124,7 @@ async def main():
     for name, s in summary["scores"].items():
         margin = 1.96 * math.sqrt(s["rate"] * (1 - s["rate"]) / s["of"])
         print(f"  {name.replace('_', ' '):44}{s['rate']:7.1%}  +/- {margin:5.1%}  ({s['passed']}/{s['of']})")
-    for key in ("answers_blocked_by_checks", "investigations_that_failed", "tokens_per_case", "seconds_per_case"):
+    for key in ("answers_blocked_by_checks", "investigations_that_failed", "tokens_in_per_case", "tokens_out_per_case", "seconds_per_case"):
         print(f"\n  {key.replace('_', ' ')}: {summary[key]}", end="")
     failures = [{**i, "want": w["cause"], "failed": [k for k, ok in c.items() if not ok], "got": s["answer"], "faults": s.get("faults")}
                 for i, w, runs in results for c, s in runs if not all(c.values())]

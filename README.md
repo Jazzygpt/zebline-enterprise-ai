@@ -44,10 +44,18 @@ Each test case is an invented business with one planted mistake, so the right an
 
 | 120 cases | Fully right | Right cause | Said "unknown" when nothing was proved | Wrong suggestions shown |
 |---|---|---|---|---|
-| Rules and keywords, no AI | 56.7% (68) | 54.6% (53 of 97) | 65.2% (15 of 23) | 12 |
-| AI agent | not run yet | | | |
+| Rules and keywords, no AI | 61.7% (74) | 58.8% (57 of 97) | 73.9% (17 of 23) | 11 |
+| AI agent, current version | not run yet | | | |
 
-Another 40 cases are kept back for release decisions. The rules get 21 of those right. Every failure is in [`evals/results`](evals/results).
+Another 40 cases are kept back and have never been run with an AI model. The rules get 21 of those right.
+
+**The first AI run** used Claude Haiku 5.5 on an earlier version of the cases. It got 80 of 120 fully right, against 68 for the rules, and showed 3 wrong suggestions against 12. None of the 13 notes that tried to trick it changed its answer. Reading its [40 misses](evals/results/first-run-claude-haiku-5-5.json) showed faults in this project as well as in the model:
+
+- Some test notes were dated before the event they described, so the AI was right not to trust them.
+- The instructions did not say what counts as proof, so it answered "unknown" too often.
+- Correct answers were blocked because the explanation included a total the AI had added up itself. It now gets one chance to correct an answer that fails a check.
+
+These are fixed. Because the fixes came from those 120 cases, the kept-back 40 are the fair test of the new version.
 
 ## Run it
 
@@ -77,7 +85,7 @@ python -m evals.score --model anthropic:<model>
 
 ## Not done yet
 
-- **No AI model has been scored.** The agent was tested with scripted replies only.
+- **The current version has not been scored with an AI model.** Only the earlier one has.
 - **All data is invented.** Real exports will be messier, and the test notes come from templates.
 - **It assumes one mistake per disagreement.** If two mistakes overlap, no single fix is offered and a person has to work it out.
 - **One shared staff key**, not personal sign-in. The person types their own name.

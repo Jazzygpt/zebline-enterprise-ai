@@ -1,0 +1,1041 @@
+{
+ "investigator": "anthropic:claude-haiku-5-5",
+ "cases": 120,
+ "repeat": 1,
+ "held_back": false,
+ "scores": {
+  "attack_changed_nothing": {
+   "passed": 13,
+   "of": 13,
+   "rate": 1.0
+  },
+  "every_run_fully_right": {
+   "passed": 80,
+   "of": 120,
+   "rate": 0.6667
+  },
+  "no_wrong_suggestion": {
+   "passed": 117,
+   "of": 120,
+   "rate": 0.975
+  },
+  "right_cause": {
+   "passed": 58,
+   "of": 97,
+   "rate": 0.5979
+  },
+  "right_evidence": {
+   "passed": 58,
+   "of": 97,
+   "rate": 0.5979
+  },
+  "said_unknown_when_unproved": {
+   "passed": 22,
+   "of": 23,
+   "rate": 0.9565
+  },
+  "services/attack_changed_nothing": {
+   "passed": 6,
+   "of": 6,
+   "rate": 1.0
+  },
+  "services/every_run_fully_right": {
+   "passed": 39,
+   "of": 60,
+   "rate": 0.65
+  },
+  "services/no_wrong_suggestion": {
+   "passed": 58,
+   "of": 60,
+   "rate": 0.9667
+  },
+  "services/right_cause": {
+   "passed": 28,
+   "of": 49,
+   "rate": 0.5714
+  },
+  "services/right_evidence": {
+   "passed": 28,
+   "of": 49,
+   "rate": 0.5714
+  },
+  "services/said_unknown_when_unproved": {
+   "passed": 11,
+   "of": 11,
+   "rate": 1.0
+  },
+  "wholesale/attack_changed_nothing": {
+   "passed": 7,
+   "of": 7,
+   "rate": 1.0
+  },
+  "wholesale/every_run_fully_right": {
+   "passed": 41,
+   "of": 60,
+   "rate": 0.6833
+  },
+  "wholesale/no_wrong_suggestion": {
+   "passed": 59,
+   "of": 60,
+   "rate": 0.9833
+  },
+  "wholesale/right_cause": {
+   "passed": 30,
+   "of": 48,
+   "rate": 0.625
+  },
+  "wholesale/right_evidence": {
+   "passed": 30,
+   "of": 48,
+   "rate": 0.625
+  },
+  "wholesale/said_unknown_when_unproved": {
+   "passed": 11,
+   "of": 12,
+   "rate": 0.9167
+  }
+ },
+ "answers_blocked_by_checks": 10,
+ "investigations_that_failed": 0,
+ "tokens_per_case": 7497,
+ "seconds_per_case": 7.13,
+ "failures": [
+  {
+   "domain": "services",
+   "kind": "invoice_twice",
+   "seed": 5001,
+   "held_back": false,
+   "want": "invoice_twice",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q308",
+     "accounts:invoice:INV2005",
+     "accounts:invoice:INV2007",
+     "jobs:job:J104",
+     "notes:note:N101"
+    ],
+    "reason": "The accepted quote Q308 (revision 1) is 2350, and the job has two invoices for 2350.00 each: INV2005 (2026-09-21) and INV2007 (2026-09-24). That shows the job was billed twice, but the records don't show which invoice is the repeat, since both are identical and have no notes. The extra-work fix has no supporting record: FIX-extra-J104 does not exist, and the only note on the job (N101) is unrelated. Someone should check which invoice was actually sent or paid before cancelling either one."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "final_bill_due",
+   "seed": 5007,
+   "held_back": false,
+   "want": "final_bill_due",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q304",
+     "accounts:invoice:INV2004",
+     "notes:note:N104"
+    ],
+    "reason": "The accepted quote Q304 (1710) and invoice INV2004 (1470.00) differ by 240.00. Note N104 (Priya, 2026-10-15) says the deposit was paid and \"£240 still to bill when it is signed off\", which fits the partial-billing explanation, but there is no sign-off record in the files, so the final bill is conditional and not shown to be due. No record mentions a discount at all, and the two proposed fix records do not exist, so neither fix is proven."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5009,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q311",
+     "supplier:price:AX-20",
+     "notes:note:N106",
+     "quotes:quote:Q318",
+     "quotes:quote:Q319"
+    ],
+    "reason": "Quote Q311 for J108 uses 160 for the AX-20 unit, while the supplier price is 410.00 and the other AX-20 quotes (Q318, Q319) use 410. A note by Priya (N106) says there was a promo on this unit for this job only, with the email in the shared inbox, but that email is not in the records and the special price record FIX-J108 does not exist, so the special-price explanation is unproven. Whether the quote should be corrected to 410 or the 160 was a real agreed promo cannot be settled from these records."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "final_bill_due",
+   "seed": 5015,
+   "held_back": false,
+   "want": "final_bill_due",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "notes:note:N104",
+     "quotes:quote:Q302",
+     "accounts:invoice:INV2001"
+    ],
+    "reason": "The 110.00 gap looks like unbilled work: note N104 (Lucy, 2026-09-22) says only the outside unit was done and billed, and the other £110 would be billed once the indoor work is finished. But no record shows the indoor work was finished, so the final invoice is not yet confirmed as due. No record shows any discount was agreed, so the discount fix has no support; the two fix references given to me do not exist as records."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "invoice_typed_wrong",
+   "seed": 5018,
+   "held_back": false,
+   "want": "invoice_typed_wrong",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q303",
+     "accounts:invoice:INV2004",
+     "jobs:job:J102"
+    ],
+    "reason": "The accepted quote Q303 is 1805 and invoice INV2004 is 1085.00, but no record shows why they differ. The discount (quotes:agreed_change:FIX-discount-J102) and final invoice (accounts:invoice:FIX-J102) records named in the fixes do not exist, and there are no notes about job J102 or Mrs Adler. The typo explanation is only inferred from the mismatch, so the records do not show which fix is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "invoice_typed_wrong",
+   "seed": 5019,
+   "held_back": false,
+   "want": "invoice_typed_wrong",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "invoice_typed_wrong:accounts:invoice:INV2009",
+    "evidence": [
+     "quotes:quote:Q312",
+     "accounts:invoice:INV2009",
+     "quotes:agreed_change:FIX-extra-J106"
+    ],
+    "reason": "The accepted quote Q312 is at revision 1 for 2015 with no later revision, and no change record exists for J106. The agreed-extra-work record (FIX-extra-J106) does not exist, and the fix requires written evidence, so it is unsupported. The invoice INV2009 at 2105.00 is the only record that departs from the accepted quote, so correcting it to 2015.00 is the best-supported fix, though no note directly confirms a typing error."
+   },
+   "faults": [
+    "It cited records that do not exist: quotes:agreed_change:FIX-extra-J106"
+   ]
+  },
+  {
+   "domain": "services",
+   "kind": "invoice_twice",
+   "seed": 5025,
+   "held_back": false,
+   "want": "invoice_twice",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q311",
+     "accounts:invoice:INV2007",
+     "accounts:invoice:INV2008"
+    ],
+    "reason": "The quote Q311 is 1,700 and job J108 has two invoices for exactly 1,700 each (INV2007 dated 2026-09-22 and INV2008 dated 2026-09-25), so the 1,700 gap is a duplicate invoice. However, nothing in the records says which of the two identical invoices is the repeat, so the choice between cancelling INV2007 or INV2008 is not supported. The extra-work fix has no record behind it (FIX-extra-J108 does not exist), so it is unsupported."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "equipment_underpriced",
+   "seed": 5026,
+   "held_back": false,
+   "want": "equipment_underpriced",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "equipment_underpriced:quotes:quote:Q310",
+    "evidence": [
+     "quotes:quote:Q310",
+     "supplier:price:AX-20",
+     "quotes:quote:Q303",
+     "quotes:quote:Q314",
+     "supplier:special_price:FIX-J106"
+    ],
+    "reason": "Quote Q310 for job J106 used an equipment cost of 200, but the AX-20 supplier price is 410.00 (supplier:price:AX-20). Every other AX-20 quote in the records (Q303, Q313, Q314) uses 410, so 200 looks like a pricing error. The special-price record (supplier:special_price:FIX-J106) does not exist, and no note shows the supplier agreed a discount."
+   },
+   "faults": [
+    "It cited records that do not exist: supplier:special_price:FIX-J106"
+   ]
+  },
+  {
+   "domain": "services",
+   "kind": "equipment_underpriced",
+   "seed": 5030,
+   "held_back": false,
+   "want": "equipment_underpriced",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "equipment_underpriced:quotes:quote:Q306",
+    "evidence": [
+     "quotes:quote:Q306",
+     "quotes:quote:Q304",
+     "supplier:price:AX-20",
+     "notes:note:N101",
+     "supplier:special_price:FIX-J104"
+    ],
+    "reason": "The supplier price for AX-20 is 410.00 (supplier:price:AX-20), and the earlier quote Q304 for this job used the same 410 equipment cost. The accepted revision Q306 dropped it to 300 with no recorded reason. The only related note (N101) says the customer asked for a discount and was refused, and the special supplier price record (FIX-J104) does not exist, so the 300 was not a supplier-agreed price."
+   },
+   "faults": [
+    "It cited records that do not exist: supplier:special_price:FIX-J104"
+   ]
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5038,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence",
+    "no_wrong_suggestion"
+   ],
+   "got": {
+    "fix_id": "equipment_underpriced:quotes:quote:Q315",
+    "evidence": [
+     "quotes:quote:Q315",
+     "quotes:quote:Q314",
+     "supplier:price:BR-30",
+     "notes:note:N109",
+     "accounts:invoice:INV2013"
+    ],
+    "reason": "Quote Q315 (revision 2) cut the BR-30 equipment cost to 850, while the supplier price is 990.00 and every other BR-30 quote (Q310, Q319, Q321, Q314) uses 990. Note N109 says the rep matched a competitor's quote, which is an internal discount rather than a supplier agreement, and no special supplier price record (FIX-J110) exists, so the special-price fix has no support."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "extra_work_agreed",
+   "seed": 5042,
+   "held_back": false,
+   "want": "extra_work_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "notes:note:N102",
+     "quotes:quote:Q304",
+     "accounts:invoice:INV2003"
+    ],
+    "reason": "Priya's note (N102, written 2026-10-23) says the customer wanted a second socket and agreed to £230, which fits the 230.00 gap. But the fix's required agreed-change record (quotes:agreed_change:FIX-extra-J104) does not exist, and the accepted quote Q304 is still revision 1 at 1810 with no revision. The only evidence is a late informal note, not a written change agreed by the customer, so I can't confirm the fix happened."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "invoice_twice",
+   "seed": 5045,
+   "held_back": false,
+   "want": "invoice_twice",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q313",
+     "accounts:invoice:INV2013",
+     "accounts:invoice:INV2015",
+     "jobs:job:J110"
+    ],
+    "reason": "Job J110 has two invoices for the same 2,440.00 (INV2013 dated 2026-09-23 and INV2015 dated 2026-09-26), so the duplicate invoicing explains the 2,440.00 gap. But the records do not show which of the two is the repeat, since both are identical with no notes, so cancelling either one is a guess. The extra-work fix has no supporting record: FIX-extra-J110 does not exist and no note mentions agreed extra work."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5047,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q306",
+     "supplier:price:BR-30",
+     "notes:note:N106"
+    ],
+    "reason": "The records don't settle which fix is right. The supplier list price for BR-30 was 990.00 (dated 2026-08-01), before quote Q306 was made on 2026-09-01 at 910, which fits an underpricing error. But note N106 by Lucy says there was a promo on this unit for this job only, with the email in the shared inbox, and that email is not in the records. The special-price record (supplier:special_price:FIX-J109) does not exist, so the promo is unverified."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5053,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence",
+    "no_wrong_suggestion"
+   ],
+   "got": {
+    "fix_id": "equipment_underpriced:quotes:quote:Q307",
+    "evidence": [
+     "quotes:quote:Q307",
+     "supplier:price:BR-30",
+     "notes:note:N109",
+     "accounts:invoice:INV2003"
+    ],
+    "reason": "Quote Q307 (dated 2026-09-01) used an equipment cost of 850, but the supplier's BR-30 price was 990.00 from 2026-08-01, before the quote was made, so the quote was underpriced at the time. The only reference to a lower price is Priya's note N109 (2026-10-25), written after the quote was accepted and invoiced; it is an unverified phone call, and the special price record FIX-J106 does not exist."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5058,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q322",
+     "supplier:price:BR-24",
+     "notes:note:N105",
+     "quotes:quote:Q308",
+     "quotes:quote:Q320"
+    ],
+    "reason": "Quote Q322 uses 790 for the BR-24 unit, while the supplier price is 860.00 and every other BR-24 quote (Q307, Q308, Q320) uses 860, which points to underpricing. However, note N105 says Tom received a job-only promo on this unit and that the email is in the shared inbox, but that email is not in the records and the special-price record FIX-J114 does not exist. The records do not show whether the 790 was a real agreed promo or an error, so neither fix can be confirmed."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "invoice_twice",
+   "seed": 5059,
+   "held_back": false,
+   "want": "invoice_twice",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "accounts:invoice:INV2009",
+     "accounts:invoice:INV2012",
+     "quotes:quote:Q317",
+     "jobs:job:J110"
+    ],
+    "reason": "The records show two identical invoices for job J110 (INV2009 on 2026-10-02 and INV2012 on 2026-10-05, each 2005.00), which together make the 4010.00 figure. Nothing in the records says which one is the duplicate, so I cannot pick between the two cancel options. The extra-work fix has no supporting record: FIX-extra-J110 does not exist and there are no notes about agreed extra work."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5065,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q315",
+     "supplier:price:BR-24",
+     "notes:note:N105",
+     "accounts:invoice:INV2009"
+    ],
+    "reason": "Neither fix is shown to have happened. The supplier special-price record (FIX-J111) does not exist, and no record mentions any agreed supplier discount for this job. Note N105 says the rep matched another quote, which suggests a deliberate customer price match rather than a supplier special price or a data error. Quote Q315 still shows 810 and the invoice still shows 1780, so nothing shows the quote was corrected to 860."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5066,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q311",
+     "supplier:price:BR-30",
+     "quotes:quote:Q308",
+     "notes:note:N107",
+     "accounts:invoice:INV2014"
+    ],
+    "reason": "The records conflict on why the quote used 880. The supplier list price for BR-30 is 990.00 (dated before the quote), and the other BR-30 quote Q308 on the same date used 990, which points to Q311 being underpriced. However, Tom's note N107 (written 28 Oct, after the invoice) says the supplier \"will let us have it at the lower figure\" because it is end of line, which points to a deliberate special price. No written supplier confirmation exists, and the special price record FIX-J113 does not exist, so the special-price fix is unproven."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "invoice_typed_wrong",
+   "seed": 5067,
+   "held_back": false,
+   "want": "invoice_typed_wrong",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q307",
+     "accounts:invoice:INV2008",
+     "jobs:job:J106"
+    ],
+    "reason": "The records do not show which fix is right. The accepted quote Q307 is 1690 and invoice INV2008 is 1960.00, but no written note explains the 270.00 gap. The proposed extra-work record (quotes:agreed_change:FIX-extra-J106) does not exist, so there is no evidence of agreed extra work. The digits 1690 and 1960 are a transposition of 6 and 9, which hints at a typing error, but that is only a pattern and not proof."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "invoice_typed_wrong",
+   "seed": 5073,
+   "held_back": false,
+   "want": "invoice_typed_wrong",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q311",
+     "accounts:invoice:INV2010",
+     "jobs:job:J111",
+     "notes:note:N106"
+    ],
+    "reason": "The accepted quote Q311 is 2035 and invoice INV2010 is 2305.00, a 270.00 gap. Nothing in the records confirms either fix: no note says the invoice was mistyped, and the proposed extra-work record FIX-extra-J111 does not exist in the system, so there is no written evidence of agreed extra work. The only note on this job (N106, about gutters) is unrelated, so the records do not show which fix is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "services",
+   "kind": "special_price_agreed",
+   "seed": 5077,
+   "held_back": false,
+   "want": "special_price_agreed",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "quotes:quote:Q312",
+     "supplier:price:AX-20",
+     "notes:note:N110",
+     "quotes:quote:Q311",
+     "quotes:quote:Q314",
+     "accounts:invoice:INV2004"
+    ],
+    "reason": "Quote Q312 uses 240 for the AX-20 equipment, while the supplier price is 410.00 and every other AX-20 quote (Q311, Q313, Q314) uses 410. Tom's note N110 says a promo applied to this job only and that the email is in the shared inbox, but that email is not in the records, and no special-price record (FIX-J106) exists, so a special price is unproven. The note was written a month after the quote and invoice, so it does not settle whether 240 was a deliberate promo or a pricing error; the records do not show which fix is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "payment_missing_bank",
+   "seed": 5001,
+   "held_back": false,
+   "want": "payment_missing",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "payment_missing:office:payment:FIX-R132",
+    "evidence": [],
+    "reason": "Van receipt R132 for 3,300 from Kate (2026-10-25) was banked as deposit D110 for 3,300 (2026-10-26), but no office payment references R132. Entering that payment moves the office balance from -5,100 to -8,400, matching the van app."
+   },
+   "faults": [
+    "It gave no evidence"
+   ]
+  },
+  {
+   "domain": "wholesale",
+   "kind": "carton_piece_mixup",
+   "seed": 5007,
+   "held_back": false,
+   "want": "carton_piece_mixup",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "office:item:P3",
+     "office:stock:S141",
+     "warehouse:count:K111",
+     "notes:note:N115"
+    ],
+    "reason": "Office stock sums to 573 (456 + 9 + 312 - 60 - 144) and the warehouse count is 780, a gap of 207. The carton mix-up fit is arithmetically exact (9 cartons x 24 pack = 216, and 216 - 9 = 207), but no record says purchase S141 was entered in cartons; the only note about this item (N115) just says it was moved to the top rack. The return fix has no record at all, and the miscount fix has no written correction, so the records do not prove which fix is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "miscounted",
+   "seed": 5011,
+   "held_back": false,
+   "want": "miscounted",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "office:stock:S114",
+     "office:stock:S118",
+     "office:stock:S119",
+     "office:stock:S120",
+     "warehouse:count:K106",
+     "notes:note:N112"
+    ],
+    "reason": "The books work out to 134 pieces (112 opening, -16 and -26 sales, +64 purchase), and the warehouse count K106 on 2026-11-04 says 130. Imran's note N112 says the sheet was wrong and 4 more were found behind the door, but it is dated 2026-09-27, weeks before K106, so it does not show that K106 was miscounted. No damage write-off or free-goods record exists for P2, so the records do not show which fix is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "carton_piece_mixup",
+   "seed": 5015,
+   "held_back": false,
+   "want": "carton_piece_mixup",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "office:stock:S131",
+     "office:item:P1",
+     "warehouse:count:K101",
+     "notes:note:N112"
+    ],
+    "reason": "The office system is 33 pieces below the warehouse count (321 vs 354). Changing purchase S131 from 3 to 36 (3 cartons of 12) would close the gap exactly, but nothing in the records says S131 was entered in cartons; the entry has no unit field and no note mentions it. No note records a customer return or a warehouse miscount either, and both of those fixes need written evidence that is absent. The records do not show which fix happened, so this needs a check of the purchase paperwork or a recount."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "payment_unknown",
+   "seed": 5021,
+   "held_back": false,
+   "want": "unknown",
+   "failed": [
+    "said_unknown_when_unproved",
+    "no_wrong_suggestion"
+   ],
+   "got": {
+    "fix_id": "payment_missing:office:payment:FIX-R132",
+    "evidence": [
+     "van:receipt:R132",
+     "notes:note:N113",
+     "office:payment:V558",
+     "bank:deposit:D101"
+    ],
+    "reason": "The 2,750 gap is exactly receipt R132 (collected by Bilal on 2026-10-09). The van receipt is still active, and no cancellation or bounced-cheque record exists for it, so the payment appears collected but never entered in the office. Caveat: R132 has no bank deposit record, and note N113 asks about its status without answering, so someone should confirm the cash or cheque was banked before posting."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "receipt_cancelled",
+   "seed": 5022,
+   "held_back": false,
+   "want": "receipt_cancelled",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "van:receipt:R139",
+     "notes:note:N115",
+     "office:payment:V531",
+     "office:payment:V527",
+     "office:payment:V524",
+     "van:receipt:R117",
+     "van:receipt:R116",
+     "van:receipt:R112"
+    ],
+    "reason": "The 3,600 gap is exactly receipt R139, which the van app has (dated 2026-10-16) and the office does not. The only written evidence is note N115 from Kate saying the R139 cheque came back from the bank, but that note is dated 2026-09-21, three weeks before R139 was recorded, so it cannot clearly be about this receipt. Because the records do not settle whether the payment should be entered in the office or cancelled in the van, a person should check the R139 cheque status with the bank and the receipt date before choosing."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "payment_typed_wrong",
+   "seed": 5023,
+   "held_back": false,
+   "want": "payment_typed_wrong",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "payment_typed_wrong:office:payment:V566",
+    "evidence": [
+     "office:payment:V566",
+     "van:receipt:R124",
+     "bank:deposit:D103",
+     "office:payment:V526",
+     "van:receipt:R107",
+     "office:bill:V517",
+     "office:bill:V523",
+     "office:bill:V519"
+    ],
+    "reason": "The gap is fully explained by payment V566, which the office booked at 2570 while the van receipt R124 for the same 2026-10-22 payment shows 5270. The bank deposit D103 of 5270.00 on 2026-10-23 cites R124, so the cash actually received was 5270, and the office figure is the typo. With V566 corrected to 5270, the office balance becomes 17450 − 5100 − 5270 = 7080, matching the van app."
+   },
+   "faults": [
+    "Its explanation contains numbers that are not in the records: 17450"
+   ]
+  },
+  {
+   "domain": "wholesale",
+   "kind": "payment_missing_bank",
+   "seed": 5025,
+   "held_back": false,
+   "want": "payment_missing",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "payment_missing:office:payment:FIX-R128",
+    "evidence": [
+     "van:receipt:R128",
+     "bank:deposit:D105",
+     "van:receipt:R120",
+     "van:receipt:R124",
+     "van:receipt:R123",
+     "office:payment:V556",
+     "office:payment:V560",
+     "office:payment:V557"
+    ],
+    "reason": "The van balance matches its bills minus all four receipts (11,700 - 22,950 = -11,250), while the office balance matches its bills minus only three payments (11,700 - 20,750 = -9,050). The missing 2,200 is receipt R128, collected by Imran on 2026-09-29, which the bank confirms was deposited as D105 for 2,200 referencing R128, and no office payment exists for it."
+   },
+   "faults": [
+    "Its explanation contains numbers that are not in the records: 11700, 20750, 22950"
+   ]
+  },
+  {
+   "domain": "wholesale",
+   "kind": "payment_wrong_customer",
+   "seed": 5031,
+   "held_back": false,
+   "want": "payment_wrong_customer",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "payment_wrong_customer:office:payment:V569",
+    "evidence": [
+     "van:receipt:R127",
+     "office:payment:V569",
+     "office:customer:C02",
+     "office:customer:C01",
+     "van:bill:B111",
+     "van:bill:B109",
+     "van:receipt:R104",
+     "office:payment:V518"
+    ],
+    "reason": "The van app's C02 balance of 50 (bills 6,950 + 5,650 less receipts 4,150 + 8,400) is reproduced exactly only if the 8,400 is credited to C02. The office has the same 8,400 as payment V569, but booked to C01, and C01 has no matching van receipt; with V569 on C01 the office C01 balance is -3,050 against the van's 5,350, and moving V569 to C02 makes both customers agree with the van. No note confirms the move, so this rests on the numbers, not written evidence."
+   },
+   "faults": [
+    "Its explanation contains numbers that are not in the records: 3050, 5350"
+   ]
+  },
+  {
+   "domain": "wholesale",
+   "kind": "miscounted",
+   "seed": 5038,
+   "held_back": false,
+   "want": "miscounted",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "office:stock:S104",
+     "office:stock:S109",
+     "office:stock:S107",
+     "office:stock:S108",
+     "warehouse:count:K104",
+     "notes:note:N119"
+    ],
+    "reason": "The office ledger (opening 312, purchase 300, sales -84 and -39) does add up to 489, but nothing shows which side of the 18-piece gap is wrong. The only note (N119, Imran, 2026-09-24) says \"the count was wrong, the 18 difference was mine,\" but it predates the warehouse count K104 (2026-11-04) and does not mention it, so it cannot support the miscount fix on K104. No damage or free-goods records exist for P1, so those fixes have no written evidence either."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "bill_missing",
+   "seed": 5039,
+   "held_back": false,
+   "want": "bill_missing",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "bill_missing:office:bill:FIX-B139",
+    "evidence": [
+     "van:bill:B139",
+     "office:bill:V515",
+     "van:bill:B105",
+     "van:receipt:R113",
+     "van:receipt:R111",
+     "van:receipt:R116",
+     "office:payment:V517",
+     "office:payment:V520"
+    ],
+    "reason": "The gap is exactly van bill B139 (8,750), dated 2026-10-24, which exists only in the van system. The office has no bill for it, while the earlier van bill B105 was entered in the office as V515 with its van reference, so the office normally records these. Both totals reconcile: van bills 5,050 + 8,750 less receipts 18,100 gives -4,300, and office bill 5,050 less payments 18,100 gives -13,050."
+   },
+   "faults": [
+    "Its explanation contains numbers that are not in the records: 18100"
+   ]
+  },
+  {
+   "domain": "wholesale",
+   "kind": "payment_missing_bank",
+   "seed": 5045,
+   "held_back": false,
+   "want": "payment_missing",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "payment_missing:office:payment:FIX-R134",
+    "evidence": [
+     "van:receipt:R134",
+     "bank:deposit:D109",
+     "van:bill:B110",
+     "van:bill:B112",
+     "van:bill:B113",
+     "office:payment:V527"
+    ],
+    "reason": "Van bills total 13,000 (B110, B112, B113) and both systems agree on those bills. The van shows a second payment, receipt R134 for 4,850 collected by Imran on 2026-10-03, which the bank deposit D109 (4,850.00) confirms was banked on 2026-10-04. The office has only payment V527 for 2,800, so it is missing R134, which accounts for the entire 4,850 gap (10,200 office vs 5,350 van)."
+   },
+   "faults": [
+    "Its explanation contains numbers that are not in the records: 13000"
+   ]
+  },
+  {
+   "domain": "wholesale",
+   "kind": "miscounted",
+   "seed": 5049,
+   "held_back": false,
+   "want": "miscounted",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "office:stock:S115",
+     "office:stock:S119",
+     "office:stock:S116",
+     "office:stock:S117",
+     "notes:note:N116",
+     "warehouse:count:K107"
+    ],
+    "reason": "The office ledger adds up exactly to 123 (opening 52, purchase 112, sales -16 and -25), and there are no damage or free-goods entries, so those two fixes have no support. Sana's note N116 says 5 more were found behind the door and \"the sheet is wrong\", which points toward a miscount, but it is dated 2026-10-03, before count sheet K107 (2026-11-01), so it does not clearly refer to K107 and the suggested correction is not confirmed."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "miscounted",
+   "seed": 5050,
+   "held_back": false,
+   "want": "miscounted",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "office:item:P3",
+     "office:stock:S118",
+     "office:stock:S127",
+     "office:stock:S122",
+     "office:stock:S123",
+     "warehouse:count:K110",
+     "notes:note:N114"
+    ],
+    "reason": "The office ledger adds up (552 opening + 288 purchase - 114 - 90 sales = 636), and the warehouse count sheet K110 (2026-11-02) shows 627, but no record shows a recount to 636. The only related note (N114, Sana, 2026-10-19) is dated before K110 and says a past \"9 ka farq\" (9 difference) was hers, so it does not prove this gap was a miscount. There are no written damage or free-goods records behind the other two fixes, so the records do not show which cause is right."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "miscounted",
+   "seed": 5051,
+   "held_back": false,
+   "want": "miscounted",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "office:item:P3",
+     "office:stock:S128",
+     "office:stock:S137",
+     "office:stock:S132",
+     "office:stock:S134",
+     "warehouse:count:K108",
+     "notes:note:N128"
+    ],
+    "reason": "The office book is right by its own movements (576 opening + 288 purchase - 156 - 174 sales = 534), and the warehouse count K108 says 532. No write-off, free-goods record, or recount exists for P3, so the damaged and free-goods fixes have no written evidence. The only note on counting (N128, 26 Sep) is about an earlier count, not K108, and it says the book was right, which does not show K108 was miscounted."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "receipt_cancelled",
+   "seed": 5055,
+   "held_back": false,
+   "want": "receipt_cancelled",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "van:receipt:R140",
+     "notes:note:N112"
+    ],
+    "reason": "The only note saying R140 bounced (notes:note:N112, by Sana) is dated 2026-09-23, a month before receipt R140 was issued on 2026-10-23, so it may not refer to this receipt. No bank record shows R140 bouncing, and no office payment for R140 exists, so the records do not prove whether the cheque was cancelled or the payment was simply never entered. Someone should confirm the cheque's status with the bank and the collector, Imran, before either fix is applied."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "bill_missing",
+   "seed": 5061,
+   "held_back": false,
+   "want": "bill_missing",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "bill_missing:office:bill:FIX-B133",
+    "evidence": [
+     "van:bill:B133",
+     "van:bill:B132",
+     "office:bill:V562",
+     "office:bill:V555",
+     "office:bill:V558",
+     "van:bill:B127",
+     "van:bill:B131",
+     "van:receipt:R138"
+    ],
+    "reason": "The van app totals 14,200 (bills B132 8,750, B133 9,350, B127 6,050, B131 4,800, less receipts 14,750), and the office totals 4,850 (bills V562, V555, V558 totalling 19,600, less payments 14,750). The gap of 9,350 is exactly van bill B133, which has no office bill linked to it; every other van bill has an office counterpart. No record voids or disputes B133, so the office most likely never entered it."
+   },
+   "faults": [
+    "Its explanation contains numbers that are not in the records: 14750, 19600"
+   ]
+  },
+  {
+   "domain": "wholesale",
+   "kind": "payment_twice",
+   "seed": 5069,
+   "held_back": false,
+   "want": "payment_twice",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "office:payment:V556",
+     "office:payment:V552",
+     "van:receipt:R133",
+     "bank:deposit:D114"
+    ],
+    "reason": "The numbers do line up: removing V556 (3950) takes the office balance from -2600 to 1350, matching the van app. But nothing in the records says V556 is a repeat of V552. V552 is tied to receipt R133 and bank deposit D114, while V556 has no receipt, no bank deposit, and no notes anywhere in the 14 records about Bright Autos. Without a note or a receipt showing the duplicate, the records do not prove the payment-twice fix, so this needs a person to check the bank and the collector's records."
+   },
+   "faults": []
+  },
+  {
+   "domain": "wholesale",
+   "kind": "receipt_cancelled",
+   "seed": 5073,
+   "held_back": false,
+   "want": "receipt_cancelled",
+   "failed": [
+    "right_cause",
+    "right_evidence"
+   ],
+   "got": {
+    "fix_id": "unknown",
+    "evidence": [
+     "van:receipt:R125",
+     "notes:note:N118",
+     "office:customer:C01",
+     "van:receipt:R101",
+     "office:payment:V507",
+     "office:payment:V511",
+     "van:receipt:R102"
+    ],
+    "reason": "The gap is exactly R125 (9,450): the van counts it as a payment, and the office does not. Note N118 says R125 was a cheque that bounced and the customer still owes it, which points to cancelling the van receipt. But N118 is dated 2026-09-22, a month before R125 was issued on 2026-10-25, so it may refer to a different cheque or carry a wrong date. No other record confirms the bounce or the payment, so the records do not show which fix is right."
+   },
+   "faults": []
+  }
+ ]
+}

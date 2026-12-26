@@ -76,7 +76,7 @@ def test_offered_fixes_settle_the_case_and_leave_the_data_alone():
 def test_a_row_that_cannot_be_read_is_reported_not_guessed():
     tables, _ = wholesale(3, "bill_missing")
     rows = tables.shuffled()
-    rows["bank.csv"].append({"Slip": "D9999", "Depositor": "C01", "Date": "soon", "Amount": "12", "Reference": ""})
+    rows.setdefault("bank.csv", []).append({"Slip": "D9999", "Depositor": "C01", "Date": "soon", "Amount": "12", "Reference": ""})
     world = read(domains()["wholesale"].sources, rows)
     assert len(world.problems) == 1 and "bank:deposit:D9999" not in world.records
 
@@ -98,8 +98,26 @@ def test_a_good_answer_becomes_a_suggestion():
 def test_bad_answers_never_become_suggestions(change, complaint):
     case, want = case_of("wholesale", "receipt_cancelled")
     good = {"fix_id": next(f.id for f in case.fixes if f.cause == "receipt_cancelled"), "evidence": want["proof"], "reason": "The note says so."}
-    state, _ = run(case, ("records_about", {"thing": case.finding.thing}), ("give_answer", good | change))
+    state, _ = run(case, ("records_about", {"thing": case.finding.thing}), ("give_answer", good | change), ("give_answer", good | change))
     assert state["status"] == "needs_person" and complaint in " ".join(state["faults"])
+
+
+def test_a_bad_answer_is_sent_back_once_and_can_be_corrected():
+    case, want = case_of("wholesale", "receipt_cancelled")
+    good = {"fix_id": next(f.id for f in case.fixes if f.cause == "receipt_cancelled"), "evidence": want["proof"], "reason": "The note says so."}
+    state, _ = run(case, ("records_about", {"thing": case.finding.thing}), ("give_answer", good | {"evidence": []}), ("give_answer", good))
+    assert state["status"] == "suggested" and any("sent back once" in e["what"] for e in state["log"])
+
+
+@pytest.mark.parametrize("kind", ["receipt_cancelled", "payment_missing", "miscounted"])
+def test_notes_are_never_dated_before_what_they_describe(kind):
+    for seed in range(40):
+        case, want = case_of("wholesale", kind, seed)
+        records = case.world.records
+        note = next(records[r] for r in want["proof"] if r.startswith("notes:"))
+        fix = next(f for f in case.fixes if f.cause == want["cause"])
+        subject = records.get(fix.changes[0].ref) or records[fix.evidence[0]]
+        assert note.data["date"] >= subject.data["date"]
 
 
 def test_records_must_be_opened_and_about_the_case():
