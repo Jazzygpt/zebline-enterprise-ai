@@ -9,13 +9,24 @@ This finds the disagreements, investigates each one, and suggests a correction b
 ## How it works
 
 ```mermaid
-flowchart LR
-  A[Exports from each system] --> B[Fixed rules find disagreements]
-  B --> C[Every possible fix is tested on a copy]
-  C --> D[AI agent opens records over MCP and picks a cause, or says unknown]
-  D --> E[Fixed checks on its answer]
-  E --> F[Person decides] --> G[List of corrections to key in]
+flowchart TB
+  A["<b>1. Load</b><br/>Files from each system"] --> B["<b>2. Compare</b><br/>Find where they disagree"]
+  B --> C["<b>3. Try fixes</b><br/>Test each one on a copy of the data"]
+  C --> D["<b>4. Investigate</b><br/>Read records and notes, pick the cause or say unknown"]
+  D --> E["<b>5. Check</b><br/>Is the proof real?"]
+  E --> F["<b>6. Decide</b><br/>Approve a fix or none"]
+  F --> G["<b>7. Correct</b><br/>Download the list and key it in"]
+  classDef code fill:#e3edfd,stroke:#2f62c4,color:#0f2550
+  classDef ai fill:#ede4ff,stroke:#6d3fc4,color:#24104d
+  classDef person fill:#dff3e6,stroke:#23804c,color:#0c3a20
+  class A,B,C,E code
+  class D ai
+  class F,G person
 ```
+
+Blue is ordinary code, purple is the AI agent, green is a person. LangGraph runs the steps and waits for the person, and the agent opens records through read-only MCP tools.
+
+**[See one case from start to finish, in plain words](docs/how-it-works.md)**
 
 The AI does the part rules are bad at: reading messy notes, some in Roman Urdu, and judging what they prove. Everything with a right answer stays in ordinary code.
 
@@ -31,6 +42,13 @@ The AI does the part rules are bad at: reading messy notes, some in Roman Urdu, 
 ## Adding an industry
 
 An industry is one file in [`domains/`](domains): its systems, its checks, and what could explain a difference. The service company was added after the engine was finished, and [that commit](https://github.com/Jazzygpt/zebline-enterprise-ai/commit/87b971b93af2d2fec9c0f2116ccd5ea81b5c2b3f) changes nothing in [`engine/`](engine).
+
+```mermaid
+flowchart TB
+  W["Wholesale<br/>van app, office, bank, warehouse"] --> E["<b>One engine</b><br/>compare, try fixes, investigate, check, decide"]
+  S["Service company<br/>quotes, jobs, invoices, suppliers"] --> E
+  N["Your industry<br/>one new file"] -.-> E
+```
 
 | | Wholesale | Service company |
 |---|---|---|
