@@ -107,6 +107,13 @@ def summarise(results) -> dict:
             "tokens_in_per_case": round(tokens_in / count), "tokens_out_per_case": round(tokens_out / count), "seconds_per_case": round(sum(seconds) / count, 2)}
 
 
+def likely_range(passed: int, of: int) -> tuple[float, float]:
+    """95% Wilson range. Unlike a plain margin, it does not claim certainty after a perfect score."""
+    z, rate = 1.96, passed / of
+    middle, spread = rate + z * z / (2 * of), z * math.sqrt(rate * (1 - rate) / of + z * z / (4 * of * of))
+    return max(0.0, (middle - spread) / (1 + z * z / of)), min(1.0, (middle + spread) / (1 + z * z / of))
+
+
 async def main():
     args = argparse.ArgumentParser()
     args.add_argument("--model")
@@ -122,8 +129,8 @@ async def main():
     summary = {"investigator": investigator.name, "cases": len(items), "repeat": args.repeat, "held_back": args.held_back, **summarise(results)}
     print(f"\n{investigator.name}: {len(items)} cases, {args.repeat} run(s) each\n")
     for name, s in summary["scores"].items():
-        margin = 1.96 * math.sqrt(s["rate"] * (1 - s["rate"]) / s["of"])
-        print(f"  {name.replace('_', ' '):44}{s['rate']:7.1%}  +/- {margin:5.1%}  ({s['passed']}/{s['of']})")
+        low, high = likely_range(s["passed"], s["of"])
+        print(f"  {name.replace('_', ' '):44}{s['rate']:7.1%}  ({s['passed']}/{s['of']})  likely between {low:.0%} and {high:.0%}")
     for key in ("answers_blocked_by_checks", "investigations_that_failed", "tokens_in_per_case", "tokens_out_per_case", "seconds_per_case"):
         print(f"\n  {key.replace('_', ' ')}: {summary[key]}", end="")
     failures = [{**i, "want": w["cause"], "failed": [k for k, ok in c.items() if not ok], "got": s["answer"], "faults": s.get("faults")}

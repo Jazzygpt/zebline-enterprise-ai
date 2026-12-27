@@ -14,9 +14,9 @@ from langgraph.types import Command
 from mcp import Client
 from pydantic import BaseModel, Field
 
-from agent.graph import build, mcp_tools
-from agent.readers import ModelReader, RuleReader
-from mcp_server.server import server
+from examples.quoting.agent.graph import build, mcp_tools
+from examples.quoting.agent.readers import ModelReader, RuleReader
+from examples.quoting.tools import server
 
 PAGE = Path(__file__).with_name("index.html")
 

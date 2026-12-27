@@ -1,7 +1,7 @@
 import pytest
 
-from pricing.engine import PricingError
-from pricing.quote import find_system, quote_rooms
+from examples.quoting.pricing.engine import PricingError
+from examples.quoting.pricing.quote import find_system, quote_rooms
 
 
 def test_picks_the_smallest_system_that_covers_the_room():

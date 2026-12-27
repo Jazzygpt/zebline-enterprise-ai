@@ -7,8 +7,8 @@ from typing import Literal
 from mcp.server import MCPServer
 from pydantic import BaseModel, Field
 
-from pricing import quote
-from pricing.engine import PricingError
+from examples.quoting.pricing import quote
+from examples.quoting.pricing.engine import PricingError
 
 RoomType = Literal["bedroom", "living_room", "kitchen", "office", "loft", "conservatory", "other"]
 

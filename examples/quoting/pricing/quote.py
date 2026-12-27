@@ -5,12 +5,12 @@ from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
-from pricing.engine import PricingError, price
+from examples.quoting.pricing.engine import PricingError, price
 
 
 @lru_cache
 def business() -> dict:
-    default = Path(__file__).parents[1] / "config/business.json"
+    default = Path(__file__).parents[1] / "business.json"
     return json.loads(Path(os.environ.get("BUSINESS_CONFIG", default)).read_text(encoding="utf-8"))
 
 

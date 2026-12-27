@@ -1,6 +1,6 @@
 # Pricing rules
 
-These rules are in `pricing/engine.py`. Rates, products and supplier costs come from `config/business.json`, so another business can use its own. Set `BUSINESS_CONFIG` to use a different file.
+These rules are in `pricing/engine.py`. Rates, products and supplier costs come from `business.json`, so another business can use its own. Set `BUSINESS_CONFIG` to use a different file.
 
 | Step | Rule |
 |---|---|

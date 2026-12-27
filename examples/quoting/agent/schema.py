@@ -3,7 +3,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from mcp_server.server import RoomType
+from examples.quoting.tools import RoomType
 
 
 class Room(BaseModel):

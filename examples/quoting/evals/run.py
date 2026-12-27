@@ -1,7 +1,7 @@
 """Scores a reader on the generated enquiries.
 
-python -m evals.run                                    rules only, no AI
-python -m evals.run --model ollama:<model> --repeat 5  an AI model, five runs of every case
+python -m examples.quoting.evals.run                                    rules only, no AI
+python -m examples.quoting.evals.run --model ollama:<model> --repeat 5  an AI model, five runs of every case
 """
 import argparse
 import asyncio
@@ -13,13 +13,13 @@ from pathlib import Path
 from langgraph.checkpoint.memory import InMemorySaver
 from mcp import Client
 
-from agent import rules
-from agent.graph import build, mcp_tools
-from agent.readers import ModelReader, RuleReader
-from agent.schema import Requirements
-from mcp_server.server import server
-from pricing.engine import PricingError
-from pricing.quote import quote_rooms
+from examples.quoting.agent import rules
+from examples.quoting.agent.graph import build, mcp_tools
+from examples.quoting.agent.readers import ModelReader, RuleReader
+from examples.quoting.agent.schema import Requirements
+from examples.quoting.tools import server
+from examples.quoting.pricing.engine import PricingError
+from examples.quoting.pricing.quote import quote_rooms
 
 HERE = Path(__file__).parent
 OUTCOME = {"needs_details": "ask", "needs_approval": "quote", "referred": "refer"}
