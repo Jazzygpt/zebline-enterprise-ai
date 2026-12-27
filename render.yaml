@@ -1,0 +1,17 @@
+# Hosts the public demo on Render. The API key is typed into Render by hand and never kept in this repository.
+services:
+  - type: web
+    name: zebline-enterprise-ai
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      - key: PUBLIC_DEMO
+        value: "1"
+      - key: MODEL
+        value: anthropic:claude-haiku-5-5
+      - key: DAILY_AI_LIMIT
+        value: "200"
+      - key: ANTHROPIC_API_KEY
+        sync: false
