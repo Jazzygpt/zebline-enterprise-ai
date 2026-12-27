@@ -2,7 +2,7 @@
 
 A smaller example in the same repository: an AI agent that turns a customer's message into a priced quote, and waits for a person to approve it. The first example is air conditioning installation.
 
-![The approval screen with three enquiries](images/screen.png)
+![The approval screen with three enquiries](docs/screen.png)
 
 ## How it works
 
@@ -37,7 +37,7 @@ Scored on 150 generated enquiries. The other 50 are kept back for release decisi
 | Plain rules, no AI (the baseline) | 82.7% (124 of 150) | 5 |
 | AI model | not run yet | |
 
-The baseline fails when a customer words something unusually, such as "the room with the telly". That is the gap an AI model has to close to be worth its cost. Every failure is saved in [`evals/results`](../evals/results).
+The baseline fails when a customer words something unusually, such as "the room with the telly". That is the gap an AI model has to close to be worth its cost. Every failure is saved in [`evals/results`](evals/results).
 
 The enquiries are written by a script that picks the facts first, so the right answer is known. They are not real customers, and real messages will be messier.
 
@@ -45,7 +45,7 @@ The enquiries are written by a script that picks the facts first, so the right a
 
 ```
 docker build -t zebline .
-docker run -p 8000:8000 -e STAFF_KEY=choose-a-key -e DATABASE=/data/enquiries.db zebline uvicorn --factory api.app:create_app --host 0.0.0.0
+docker run -p 8000:8000 -e STAFF_KEY=choose-a-key -e DATABASE=/data/enquiries.db zebline uvicorn --factory examples.quoting.api.app:create_app --host 0.0.0.0
 ```
 
 Open http://localhost:8000 and enter the key. This uses the plain rules and costs nothing.
@@ -56,12 +56,12 @@ Tests and scoring need Python 3.12 or newer:
 
 ```
 pip install -e ".[test,ollama]"
-pytest
-python -m evals.run
-python -m evals.run --model ollama:<model> --repeat 5
+pytest examples/quoting
+python -m examples.quoting.evals.run
+python -m examples.quoting.evals.run --model ollama:<model> --repeat 5
 ```
 
-The pricing tools also work on their own in any MCP client: `python -m mcp_server.server`.
+The pricing tools also work on their own in any MCP client: `python -m examples.quoting.tools`.
 
 ## Not done yet
 
@@ -72,4 +72,4 @@ The pricing tools also work on their own in any MCP client: `python -m mcp_serve
 - **Room sizing is a rough guide.** An engineer must confirm it.
 - Next: product lookup from datasheets (RAG), photos, tracing, Azure.
 
-More: [pricing rules](pricing-rules.md), [pass marks](acceptance-criteria.md).
+More: [pricing rules](docs/pricing-rules.md), [pass marks](docs/acceptance-criteria.md).

@@ -84,7 +84,7 @@ flowchart LR
   R --> V["evals/<br/>test cases and scores"]
   R --> X["demo/<br/>invented data"]
   R --> T["tests/<br/>checks on the code"]
-  R --> Q["agent/, api/, pricing/, config/<br/>the separate quoting example"]
+  R --> Q["examples/<br/>a separate, smaller project"]
 ```
 
 ## Words used
@@ -104,8 +104,9 @@ flowchart LR
 - [x] Wholesale
 - [x] Service company, added without changing the engine
 - [x] Screen, decisions and a list of corrections
-- [x] First AI score
-- [ ] Score the current version, then the 40 kept-back cases
+- [x] First AI score, with every miss read and the causes fixed
+- [x] Score the improved version, then the 40 kept-back cases
+- [ ] Harder cases: notes written by people, and two mistakes at once
 - [ ] Demo video
 - [ ] Put it online
 - [ ] Train a small model, only if the scores show it is needed

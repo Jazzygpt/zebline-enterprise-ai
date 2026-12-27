@@ -7,11 +7,11 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from mcp import Client
 
-from agent import rules
-from agent.graph import build, mcp_tools
-from agent.readers import ModelReader, RuleReader
-from agent.schema import Requirements, Room
-from mcp_server.server import server
+from examples.quoting.agent import rules
+from examples.quoting.agent.graph import build, mcp_tools
+from examples.quoting.agent.readers import ModelReader, RuleReader
+from examples.quoting.agent.schema import Requirements, Room
+from examples.quoting.tools import server
 
 GOOD = "Aircon for our bedroom please, 4m x 3.5m. It's a house, GL99 1AB."
 
@@ -113,6 +113,6 @@ def test_empty_form_asks_for_everything():
 
 
 def test_committed_cases_match_the_generator():
-    from evals.generate import generate
+    from examples.quoting.evals.generate import generate
     saved = [json.loads(x) for x in (Path(__file__).parents[1] / "evals/cases.jsonl").read_text(encoding="utf-8").splitlines()]
     assert saved == json.loads(json.dumps(generate())) and len(saved) == 200 and sum(c["held_back"] for c in saved) == 50

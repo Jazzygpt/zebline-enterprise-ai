@@ -16,7 +16,7 @@ jobs:
       - name: Score the no-AI baseline
         run: |
           python -m evals.score
-          python -m evals.run
+          python -m examples.quoting.evals.run
       - name: Start the container as the README says
         run: |
           docker build -t zebline .
@@ -26,7 +26,7 @@ jobs:
           curl --fail --silent -X POST -H 'X-Staff-Key: ci' "http://localhost:8000/api/cases/$key/investigate" | grep -E '"status":"(suggested|needs_person)"'
       - name: Start the quoting example
         run: |
-          docker run -d --name quoting -p 8001:8000 -e STAFF_KEY=ci -e DATABASE=/data/enquiries.db zebline uvicorn --factory api.app:create_app --host 0.0.0.0 --port 8000
+          docker run -d --name quoting -p 8001:8000 -e STAFF_KEY=ci -e DATABASE=/data/enquiries.db zebline uvicorn --factory examples.quoting.api.app:create_app --host 0.0.0.0 --port 8000
           curl --fail --silent --retry 20 --retry-delay 1 --retry-all-errors -H 'X-Staff-Key: ci' http://localhost:8001/api/info
           curl --fail --silent -H 'X-Staff-Key: ci' -H 'Content-Type: application/json' -d '{"text":"Aircon for our bedroom, 4m x 3.5m, house, GL99 1AB"}' http://localhost:8001/api/enquiries | grep needs_approval
       - if: failure()

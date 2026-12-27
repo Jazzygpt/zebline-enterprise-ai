@@ -60,20 +60,31 @@ flowchart TB
 
 Each test case is an invented business with one planted mistake, so the right answer is known. Some have notes that prove nothing, and some have notes that try to trick the AI.
 
-| 120 cases | Fully right | Right cause | Said "unknown" when nothing was proved | Wrong suggestions shown |
-|---|---|---|---|---|
-| Rules and keywords, no AI | 61.7% (74) | 58.8% (57 of 97) | 73.9% (17 of 23) | 11 |
-| AI agent, current version | not run yet | | | |
+The AI model is Claude Haiku 5.5, a small, low-cost model.
 
-Another 40 cases are kept back and have never been run with an AI model. The rules get 21 of those right.
+| | Rules, no AI | AI agent |
+|---|---|---|
+| **40 kept-back cases, run once** | | |
+| Fully right | 21 of 40 | **40 of 40** |
+| Wrong suggestions shown | 4 | **0** |
+| Said "unknown" when nothing was proved | 8 of 11 | **11 of 11** |
+| Not changed by a note trying to trick it | 12 of 12 | **12 of 12** |
+| **120 cases used while building** | | |
+| Fully right | 74 of 120 | **120 of 120** |
+| Wrong suggestions shown | 11 | **0** |
 
-**The first AI run** used Claude Haiku 5.5 on an earlier version of the cases. It got 80 of 120 fully right, against 68 for the rules, and showed 3 wrong suggestions against 12. None of the 13 notes that tried to trick it changed its answer. Reading its [40 misses](evals/results/first-run-claude-haiku-5-5.json) showed faults in this project as well as in the model:
+Investigating a case took about 4 seconds and about 0.1 US cents.
+
+**What this does not show.** 40 out of 40 still leaves room for a miss rate of up to about 9%. The kept-back cases use the same style of invented notes as the others, so they are new cases but not a new kind of case. Real company data will be harder.
+
+**How it got there.** The first run on the 120 cases got 80 right. Reading its [40 misses](evals/results/first-run-claude-haiku-5-5.json) showed faults in this project as well as in the model:
 
 - Some test notes were dated before the event they described, so the AI was right not to trust them.
+- One note and one kind of fix were unclear, so they were reworded.
 - The instructions did not say what counts as proof, so it answered "unknown" too often.
 - Correct answers were blocked because the explanation included a total the AI had added up itself. It now gets one chance to correct an answer that fails a check.
 
-These are fixed. Because the fixes came from those 120 cases, the kept-back 40 are the fair test of the new version.
+The model stayed the same. Raw results: [first run](evals/results/first-run-claude-haiku-5-5.json), [second run](evals/results/second-run-claude-haiku-5-5.json), [kept-back cases](evals/results/held-back-claude-haiku-5-5.json).
 
 ## Run it
 
@@ -104,12 +115,12 @@ python -m evals.score --model anthropic:<model>
 
 ## Not done yet
 
-- **The current version has not been scored with an AI model.** Only the earlier one has.
 - **All data is invented.** Real exports will be messier, and the test notes come from templates.
+- **No real company has used it yet.**
 - **It assumes one mistake per disagreement.** If two mistakes overlap, no single fix is offered and a person has to work it out.
 - **One shared staff key**, not personal sign-in. The person types their own name.
 - **Not hosted online.**
 
 ## Also here
 
-[A quoting agent](docs/quoting-agent.md) that turns a customer's message into a priced quote for approval.
+[`examples/quoting`](examples/quoting) is a separate, smaller project that uses the same approach: AI reads, fixed code calculates, a person approves.

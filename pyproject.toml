@@ -4,7 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zebline-enterprise-ai"
-version = "0.1.0"
+version = "0.2.0"
+description = "Finds where business systems disagree and uses an AI agent to work out which one is right"
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
   "aiosqlite>=0.21",
@@ -23,11 +25,13 @@ ollama = ["langchain-ollama>=1"]
 test = ["httpx2", "pytest>=8"]
 
 [tool.setuptools]
-packages = ["agent", "api", "domains", "engine", "evals", "mcp_server", "pricing", "web"]
+packages = ["domains", "engine", "evals", "examples", "examples.quoting", "examples.quoting.agent", "examples.quoting.api", "examples.quoting.evals", "examples.quoting.pricing", "mcp_server", "web"]
 
 [tool.setuptools.package-data]
-api = ["index.html"]
+"examples.quoting" = ["business.json"]
+"examples.quoting.api" = ["index.html"]
 web = ["index.html"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+addopts = "--import-mode=importlib"

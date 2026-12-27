@@ -7,9 +7,9 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 from mcp import Client
 
-from agent import rules
-from agent.readers import FALLBACK, Reader
-from agent.schema import Requirements
+from examples.quoting.agent import rules
+from examples.quoting.agent.readers import FALLBACK, Reader
+from examples.quoting.agent.schema import Requirements
 
 MAX_ASKS = 3
 CallTool = Callable[[str, dict], Awaitable[dict]]

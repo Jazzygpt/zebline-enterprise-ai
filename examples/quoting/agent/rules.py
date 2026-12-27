@@ -1,7 +1,7 @@
 """Checks that do not trust the reader. Whatever read the enquiry, these decide what happens next."""
 import re
 
-from agent.schema import Requirements, Room
+from examples.quoting.agent.schema import Requirements, Room
 
 POSTCODE = re.compile(r"\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b", re.I)
 WORDS = {w: n for n, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "

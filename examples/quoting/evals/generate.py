@@ -1,6 +1,6 @@
 """Writes the 200 test enquiries. Facts are chosen first, then worded like a customer, so the right answer is known.
 
-Run: python -m evals.generate
+Run: python -m examples.quoting.evals.generate
 """
 import json
 import random

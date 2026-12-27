@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from pricing.engine import PricingError, price
+from examples.quoting.pricing.engine import PricingError, price
 
-RATES = json.loads((Path(__file__).parents[1] / "config/business.json").read_text(encoding="utf-8"))["rates"]
+RATES = json.loads((Path(__file__).parents[1] / "business.json").read_text(encoding="utf-8"))["rates"]
 
 
 def line(cost, basis="ex_vat", **extra):

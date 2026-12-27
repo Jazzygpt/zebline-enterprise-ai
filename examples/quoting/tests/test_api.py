@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from agent.readers import RuleReader
-from api.app import create_app
+from examples.quoting.agent.readers import RuleReader
+from examples.quoting.api.app import create_app
 
 KEY = {"X-Staff-Key": "test"}
 GOOD = {"text": "Aircon for our bedroom please, 4m x 3.5m. It's a house, GL99 1AB."}
