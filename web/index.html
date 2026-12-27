@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 header{padding:16px 20px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:12px 24px;flex-wrap:wrap;align-items:end;justify-content:space-between}
 h1{font-size:19px;margin:0}h2{font-size:21px;line-height:1.3;margin:0;text-wrap:balance}h3{font-size:15px;margin:24px 0 8px}p{margin:8px 0}
-.dim{color:var(--dim);font-size:14px}.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label.f{font-size:13px;color:var(--dim);display:block}
+.dim{color:var(--dim);font-size:14px}.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label.f{font-size:13px;color:var(--dim);display:block}[hidden]{display:none!important}
 input:not([type=radio]){padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;font:inherit;width:170px;display:block}
 button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}button.go{background:var(--go);border-color:var(--go);color:var(--on)}button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:2px solid var(--go);outline-offset:2px}
@@ -20,13 +20,14 @@ nav h3{margin:16px 0 6px;font-size:13px;color:var(--dim)}nav h3:first-child{marg
 .big{font-size:clamp(20px,3.4vw,30px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}.gap{color:var(--gap);font-weight:600;font-variant-numeric:tabular-nums}.ok{color:var(--ok);font-weight:600}
 .pick{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:pointer}.pick:has(:checked){border-color:var(--go);background:var(--mark)}.pick span{display:block}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:500}td:nth-child(3){overflow-wrap:anywhere}tr.cited td{background:var(--mark)}tr.cited td:first-child{box-shadow:inset 3px 0 var(--go);padding-left:10px}
-summary{cursor:pointer;margin-top:18px}#error{color:var(--gap);margin:0;padding:0 20px}#error:not(:empty){padding-top:12px}ul{padding-left:20px;margin:8px 0}
+summary{cursor:pointer;margin-top:18px}#intro{margin:0;padding:12px 20px 0}#error{color:var(--gap);margin:0;padding:0 20px}#error:not(:empty){padding-top:12px}ul{padding-left:20px;margin:8px 0}
 @media(max-width:760px){main{grid-template-columns:1fr;padding:12px}#case{padding:16px}input:not([type=radio]){width:140px}}
 </style>
 </head>
 <body>
 <header><div><h1>Zebline Enterprise AI</h1><span class="dim" id="who">Two systems disagree. Which one is right?</span></div>
-<form class="bar" id="login"><label class="f">Staff key<input id="key" type="password" autocomplete="off" required></label><label class="f">Your name<input id="by" autocomplete="name" maxlength="80"></label><button class="go">Open</button><button type="button" id="export" hidden>Download corrections</button></form></header>
+<form class="bar" id="login"><label class="f" id="keybox">Staff key<input id="key" type="password" autocomplete="off" required></label><label class="f">Your name<input id="by" autocomplete="name" maxlength="80"></label><button class="go" id="open">Open</button><button type="button" id="export" hidden>Download corrections</button></form></header>
+<p id="intro" class="dim" hidden>Public demo. The businesses are invented. Pick a disagreement, press Investigate, then decide. Only this browser sees your decisions.</p>
 <p id="error" role="alert"></p>
 <main hidden><nav id="list" aria-label="Disagreements"></nav><section id="case" aria-live="polite"></section></main>
 <script>
@@ -47,6 +48,7 @@ function item(c){const b=el('button',null,'item');b.type='button';b.setAttribute
   b.append(el('span',c.title),el('span',c.status==='decided'||c.status==='settled'?STATUS[c.status]:`Out by ${num(Math.abs(c.difference),c.unit)}. ${STATUS[c.status]}`,'dim'));b.onclick=()=>run(()=>show(c.key));return b}
 async function refresh(){const d=await call('/cases'),list=$('list');list.replaceChildren()
   $('who').textContent=`Investigated by: ${d.investigator}. Nothing is written to any other system.`
+  if(d.notice)$('intro').textContent=d.notice
   for(const g of new Set(d.cases.map(c=>c.domain))){list.append(el('h3',g),...d.cases.filter(c=>c.domain===g).map(item))}
   if(d.problems.length){list.append(el('h3',`${d.problems.length} rows could not be read`));const u=el('ul',null,'dim');d.problems.slice(0,20).forEach(p=>u.append(el('li',p)));list.append(u)}
   $('export').hidden=!d.cases.some(c=>c.decision&&c.decision.fix_id!=='none');return d}
@@ -73,4 +75,5 @@ function draw(c){
   if(c.log.length){const d=el('details');d.append(el('summary','History','dim'));const o=el('ol',null,'dim');c.log.forEach(x=>o.append(el('li',`${new Date(x.at).toLocaleString('en-GB')}: ${x.what}`)));d.append(o);if(c.usage&&c.usage.tokens_in)d.append(el('p',`${c.usage.tokens_in+c.usage.tokens_out} tokens, ${c.usage.seconds} seconds`,'dim'));box.append(d)}}
 $('login').onsubmit=e=>{e.preventDefault();run(async()=>{const d=await refresh();document.querySelector('main').hidden=false;if(!d.cases.length){$('case').replaceChildren(el('h2','Everything agrees'),el('p','No system disagrees with another in this data.'));return}await show(d.cases.some(c=>c.key===open)?open:d.cases[0].key)})}
 $('export').onclick=()=>run(async()=>{const a=el('a');a.href=URL.createObjectURL(await(await fetched('/corrections.csv')).blob());a.download='corrections.csv';a.click();URL.revokeObjectURL(a.href)})
+if(document.documentElement.dataset.demo){for(const id of ['keybox','open'])$(id).hidden=true;$('key').required=false;$('by').value='Demo visitor';$('intro').hidden=false;$('login').requestSubmit()}
 </script></body></html>

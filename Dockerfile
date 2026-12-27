@@ -5,4 +5,4 @@ RUN pip install --no-cache-dir ".[claude,openai,ollama]" && useradd app && mkdir
 USER app
 ENV DATABASE=/data/cases.db DATA=/app/demo
 EXPOSE 8000
-CMD ["uvicorn", "--factory", "web.app:create_app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec uvicorn --factory web.app:create_app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

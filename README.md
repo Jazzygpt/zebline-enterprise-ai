@@ -85,6 +85,7 @@ docker run -p 8000:8000 -v zebline:/data -e STAFF_KEY=choose-a-key zebline
 Open http://localhost:8000. This uses the rules and costs nothing.
 
 - **With an AI model:** put `MODEL=anthropic:<model>` and `ANTHROPIC_API_KEY=...` in a file called `.env` and add `--env-file .env`. `openai:<model>` and `ollama:<model>` work the same way.
+- **As a public demo:** add `-e PUBLIC_DEMO=1`. There is no key, only the invented data is loaded, and each visitor has their own decisions. `DAILY_AI_LIMIT` (200 unless changed) caps AI investigations per day, then the rules take over. The count restarts with the program, so set a spending limit with the AI provider too.
 - **In Claude Desktop, with no API key:** add this to its MCP settings, then ask it to investigate a case.
 
 ```json

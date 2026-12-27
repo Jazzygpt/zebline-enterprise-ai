@@ -63,3 +63,55 @@ def test_changed_data_is_never_shown_with_an_old_investigation(client, tmp_path)
 
 def test_spreadsheet_formulas_are_disarmed():
     assert cell("=1+1") == "'=1+1" and cell("@x") == "'@x" and cell("-15") == "-15"
+
+
+class CountingAI:
+    """Stands in for an AI model, so the daily limit can be tested without paying for one."""
+    name = "pretend-ai"
+
+    def __init__(self):
+        self.calls = 0
+
+    async def investigate(self, case, call_tool):
+        self.calls += 1
+        return await RuleInvestigator().investigate(case, call_tool)
+
+
+def demo_app(tmp_path, ai=None, limit=100, data=None):
+    return create_app(ai or RuleInvestigator(), data, str(tmp_path / "demo.db"), demo=True, daily_limit=limit)
+
+
+def test_demo_needs_no_key_and_visitors_do_not_see_each_other(tmp_path):
+    app = demo_app(tmp_path)
+    with TestClient(app) as ann:
+        bob = TestClient(app)
+        assert "data-demo" in ann.get("/").text
+        case = cases(ann)["New Star Traders"]
+        url = f"/api/cases/{case['key']}"
+        ann.post(url + "/investigate")
+        assert ann.post(url + "/decision", json={"fix_id": "none", "by": "Ann"}).json()["status"] == "decided"
+        assert bob.get(url).json()["status"] == "new"
+        assert ann.get(url).json()["decision"]["by"] == "Ann"
+
+
+def test_demo_stops_paying_for_ai_at_the_daily_limit(tmp_path):
+    ai = CountingAI()
+    with TestClient(demo_app(tmp_path, ai, limit=2)) as c:
+        listing = c.get("/api/cases").json()
+        assert listing["notice"] is None
+        for x in listing["cases"][:4]:
+            for _ in range(2):  # asking again must not pay again
+                assert c.post(f"/api/cases/{x['key']}/investigate").json()["status"] in ("suggested", "needs_person")
+        assert ai.calls == 2
+        assert "limit" in c.get("/api/cases").json()["notice"]
+        assert "rules" in c.get(f"/api/cases/{listing['cases'][3]['key']}").json()["log"][0]["what"]
+
+
+def test_demo_never_opens_real_exports(tmp_path, client):
+    data = tmp_path / "real"
+    shutil.copytree(DEMO, data)
+    (data / "wholesale" / "customers.csv").write_text((data / "wholesale" / "customers.csv").read_text(encoding="utf-8").replace("Hilltop Motors", "Real Customer"), encoding="utf-8")
+    with client(data) as staff:
+        assert "Real Customer" in cases(staff)
+    with TestClient(demo_app(tmp_path, data=data)) as c:
+        assert "Real Customer" not in cases(c)
