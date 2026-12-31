@@ -4,6 +4,8 @@ Two business systems disagree. Which one is right, can we prove it, and what sho
 
 This finds the disagreements, investigates each one, and suggests a correction backed by records. A person decides. It works for more than one industry: a wholesaler and a service company are included.
 
+**[Try the live demo](https://zebline-enterprise-ai.onrender.com)**. No sign-in. Open Fern Cafe and press Investigate: the simple rules get that one wrong.
+
 ![A disagreement, the suggested cause and the records behind it](docs/images/cases.png)
 
 ## How it works
@@ -119,7 +121,7 @@ python -m evals.score --model anthropic:<model>
 - **No real company has used it yet.**
 - **It assumes one mistake per disagreement.** If two mistakes overlap, no single fix is offered and a person has to work it out.
 - **One shared staff key**, not personal sign-in. The person types their own name.
-- **Not hosted online.**
+- **The online demo is a small one.** It uses invented data, allows 200 AI investigations a day, and may forget decisions when it restarts.
 
 ## Also here
 

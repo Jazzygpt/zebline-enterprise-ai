@@ -108,5 +108,5 @@ flowchart LR
 - [x] Score the improved version, then the 40 kept-back cases
 - [ ] Harder cases: notes written by people, and two mistakes at once
 - [ ] Demo video
-- [ ] Put it online
+- [x] [Put it online](https://zebline-enterprise-ai.onrender.com)
 - [ ] Train a small model, only if the scores show it is needed
